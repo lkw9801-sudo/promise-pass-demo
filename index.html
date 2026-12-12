@@ -672,13 +672,13 @@ const STEPS=[
  ['기존 화면은 <b>“지금 출발하면 몇 분”</b>만 알려 줘요. 언제 나가야 하는지는 직접 계산해야 하죠.',()=>{toList()}],
  ['<b>시간 설정</b>에서 약속 시각 <b>오후 2:00</b>와 <b>처음 가는 곳(15분)</b>을 고릅니다.',()=>{if(S.screen!=='list')toList();setTimeout(()=>{openTS('arrive');TS.slack=15;markSlack();setTimeout(()=>setWheel(840,true),350)},S.screen==='list'?200:800)}],
  ['결과가 <b>권장 출발 시각</b> 중심으로 바뀝니다. 가장 큰 숫자가 “나갈 시각”이고, 옆에 <b>늦어도</b> 시각이 있어요.',()=>{S.mode='arrive';S.appt=840;S.slack=15;closeTS();if(S.screen!=='list')go('list');reloadList()}],
- ['경로를 누르면 <b>탑승권</b>: 나갈 시각, 탈 차, 그리고 <b>근거</b>와 “한 대 놓쳐도”까지 한 화면에.',()=>{S.mode='arrive';S.sel=ranked()[0].r.id;S.why=true;go('detail');setTimeout(()=>$('#dSheet').classList.add('up'),400)}],
- ['출발 <b>15분 전</b>이 되면 알림이 와요.',()=>{if(S.screen!=='detail'){S.mode='arrive';go('detail')}S.why=false;$('#dSheet').classList.remove('up');const p=plan(ROUTES.find(r=>r.id===S.sel));S.clock=(p.dep-15)*60;S.fired={};refresh(true)}],
+ ['경로를 누르면 <b>탑승권</b>: 나갈 시각, 탈 차, 그리고 <b>근거</b>와 “한 대 놓쳐도”까지 한 화면에.',()=>{S.mode='arrive';S.sel=ranked()[0].r.id;S.why=true;go('detail');upTm=setTimeout(()=>$('#dSheet').classList.add('up'),400)}],
+ ['출발 <b>15분 전</b>이 되면 알림이 와요.',()=>{if(S.screen!=='detail'){S.mode='arrive';go('detail')}clearTimeout(upTm);S.why=false;$('#dSheet').classList.remove('up');const p=plan(ROUTES.find(r=>r.id===S.sel));S.clock=(p.dep-15)*60;S.fired={};refresh(true)}],
  ['<b>2호선이 서행</b>하면 출발 시각을 다시 계산해 <b>먼저</b> 알려 줘요.',()=>{setSit('d2')}],
  ['<b>5호선이 운행 중단</b>되면 다른 경로와 새 출발 시각을 제안해요.',()=>{if(S.sel!=='R1'){S.sel='R1'}setSit('normal');setTimeout(()=>setSit('s5'),300)}],
  ['제안을 누르면 바뀐 경로의 <b>새 탑승권</b>으로 바로 이어져요. 한눈에 · 한 탭에 · 한발 먼저.',()=>{$('#banner').classList.remove('on');const a=ranked()[0];if(a){S.sel=a.r.id;go('detail')}}]
 ];
-let step=-1,auto=null;
+let step=-1,auto=null,upTm=null;
 function runStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0]);STEPS[step][1]()}
 function resetAll(){const sub=S.sub;S=S0();S.sub=sub;$('#sitRow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.x==='normal'));$('#spdRow').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x.dataset.s==='0'));$('#pSpd').textContent='정지';$('#toPh').textContent='도착지 입력';$('#toPh').classList.add('ph');closeTS();$('#banner').classList.remove('on');go('home',{instant:true});step=-1;$('#cap').innerHTML='→ 키나 ›를 누르면 한 단계씩 진행돼요.';showSub('')}
 function prevStep(){const tgt=step-1;resetAll();for(let i=0;i<=tgt;i++){STEPS[i][1]()}if(tgt>=0){step=tgt;$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0])}}
