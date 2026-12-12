@@ -442,7 +442,7 @@ function status(p){
  if(p.dead!==null&&now()<=p.dead)return {c:'bad',t:'마감 임박 · 늦어도 '+ko(p.dead).t};
  return {c:'off',t:'지금 출발하면 늦어요'};
 }
-function cd(min){const s=Math.max(0,Math.round(min*60));return Math.floor(s/60)+'분 '+pad(s%60)+'초'}
+function cd(min){const s=Math.max(0,Math.round(min*60));const m=Math.floor(s/60);if(m>=60){const h=Math.floor(m/60),r=m%60;return h+'시간'+(r?' '+r+'분':'')}return m+'분 '+pad(s%60)+'초'}
 function plans(){return ROUTES.map(r=>({r,p:plan(r)}))}
 function ranked(){const ps=plans().filter(x=>x.p);ps.sort((a,b)=>b.p.dep-a.p.dep||a.p.arr-b.p.arr);return ps}
 
