@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>약속 탑승권 · 길찾기 개선안 프로토타입</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--blue:#0B6BFF;--blue2:#e9f1ff;--ink:#1e1e23;--ink2:#4a4f57;--g:#8b9099;--g2:#b5b9c0;--line:#eceef1;--bg:#f4f5f7;
+--l2:#00A84D;--l3:#EF7C1C;--l5:#996CAC;--bus:#2a5dd8;--walk:#c9cdd3;--ok:#13a05a;--warn:#f08a00;--bad:#e5322d}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#d9dde3;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+#stage{height:100%;display:flex;align-items:center;justify-content:center;gap:28px}
+#phoneWrap{position:relative;width:390px;height:844px;flex:none;transform-origin:center center}
+#phone{position:absolute;inset:0;border-radius:52px;overflow:hidden;background:#eef0e9;box-shadow:0 0 0 11px #111,0 0 0 13px #3a3a3f,0 30px 80px rgba(0,0,0,.35)}
+#map,#mapFb{position:absolute;inset:0}
+#mapFb{display:none;background:#f2efe6}
+#mapFb svg{width:100%;height:100%}
+/* status bar */
+#sb{position:absolute;top:0;left:0;right:0;height:50px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 44px;font-weight:700;font-size:16px;pointer-events:none}
+#sb .isl{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;background:#000;border-radius:20px}
+#sb .ic{display:flex;gap:6px;align-items:center}
+.dark #sb{color:#fff}
+#homebar{position:absolute;bottom:8px;left:50%;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#111;z-index:60;pointer-events:none}
+/* screens */
+.scr{position:absolute;inset:0;z-index:10;display:none}
+.scr.on{display:block}
+.scr.in-r{animation:inr .32s cubic-bezier(.2,.8,.2,1)}
+.scr.in-f{animation:inf .22s ease}
+@keyframes inr{from{transform:translateX(100%)}to{transform:none}}
+@keyframes inf{from{opacity:0}to{opacity:1}}
+/* home */
+.hTop{position:absolute;top:56px;left:12px;right:12px;display:flex;gap:8px;align-items:center}
+.sbar{flex:1;height:50px;background:#fff;border-radius:25px;box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;align-items:center;padding:0 14px 0 16px;gap:10px;font-size:16px;color:var(--ink2);cursor:pointer}
+.sbar .logo{width:22px;height:22px;flex:none}
+.sbar .ph{flex:1}
+.sbar .ico{color:#333}
+.dirBtn{width:50px;height:50px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(11,107,255,.35);flex:none}
+.chips{position:absolute;top:116px;left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 12px;border-radius:16px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.12);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.fabs{position:absolute;right:12px;top:164px;display:flex;flex-direction:column;gap:8px}
+.fab{width:42px;height:42px;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.14);display:grid;place-items:center;color:#333}
+.wx{position:absolute;left:12px;top:164px;width:42px;height:54px;border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#333}
+.wx small{font-size:9px;color:var(--g);font-weight:500}
+.locBtn{position:absolute;right:12px;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.14);display:grid;place-items:center;color:var(--blue)}
+.hSheet{position:absolute;left:0;right:0;bottom:0;height:520px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -2px 14px rgba(0,0,0,.1);transform:translateY(330px);transition:transform .32s cubic-bezier(.2,.8,.2,1);touch-action:none}
+.hSheet.drag{transition:none}
+.grab{width:38px;height:4px;border-radius:2px;background:#d3d6db;margin:9px auto 12px}
+.seg2{display:flex;margin:0 14px;background:var(--bg);border-radius:12px;padding:3px}
+.seg2 button{flex:1;height:38px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--g);display:flex;align-items:center;justify-content:center;gap:5px}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.trend{padding:16px 16px 0}
+.trend h4{font-size:16px;margin-bottom:10px}
+.tcards{display:flex;gap:10px}
+.tcard{flex:1;height:120px;border-radius:12px;background:linear-gradient(160deg,#e8edf3,#d7dee8);position:relative;overflow:hidden}
+.tcard span{position:absolute;left:10px;bottom:10px;font-size:13px;font-weight:700;color:#333}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 6px 0;z-index:5}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#555;font-weight:600}
+.tabbar button.on{color:var(--blue)}
+/* directions header (input + list) */
+.dHead{position:absolute;top:50px;left:0;right:0;background:#fff;z-index:3}
+.io{margin:6px 12px 0;border:1px solid #e3e5e8;border-radius:14px;display:flex;align-items:stretch;padding:4px 6px 4px 6px}
+.io .sw{width:30px;display:grid;place-items:center;color:#555}
+.io .rows{flex:1}
+.io .row{height:42px;display:flex;align-items:center;gap:8px;font-size:15.5px}
+.io .row+.row{border-top:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;border:3px solid var(--ok);flex:none}
+.dot.r{border-color:var(--bad)}
+.io .row .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.io .row .t.ph{color:var(--g2)}
+.io .side{width:34px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;color:#444}
+.io.compact{border:0;padding:0 4px}
+.io.compact .row{height:40px;font-size:14.5px}
+.modes{display:flex;justify-content:space-around;align-items:center;height:56px;padding:0 14px}
+.modes button{height:36px;min-width:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:6px;color:#333;font-weight:700;font-size:15px}
+.modes button.on{background:var(--blue);color:#fff;padding:0 16px}
+.sub{display:flex;gap:22px;padding:0 16px;border-bottom:1px solid var(--line);height:44px;align-items:stretch}
+.sub button{font-size:15px;font-weight:600;color:var(--g);position:relative}
+.sub button.on{color:var(--ink)}
+.sub button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ink);border-radius:2px}
+.sub b{font-weight:700}
+.opt{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 16px;font-size:14.5px;background:#fff;border-bottom:6px solid var(--bg)}
+.opt .when{color:var(--blue);font-weight:700;display:flex;align-items:center;gap:3px}
+.opt .when.arr{background:var(--blue2);padding:6px 10px;border-radius:16px;margin-left:-6px}
+.opt .sort{color:var(--ink2);display:flex;align-items:center;gap:3px}
+.body{position:absolute;left:0;right:0;bottom:0;overflow-y:auto;background:#fff;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+/* input screen */
+.quick{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:14px;font-weight:600}
+.quick .q{display:flex;align-items:center;gap:5px}
+.quick .q i{width:20px;height:20px;border-radius:50%;background:#3d4bd6;display:grid;place-items:center}
+.quick .sv{margin-left:auto;display:flex;align-items:center;gap:5px;color:#333}
+.rec{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;font-size:15px;border-bottom:1px solid #f3f4f6}
+.rec .pin{color:#a3a8b0;flex:none}
+.rec .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .d{font-size:12.5px;color:var(--g)}
+.rec .x{color:#b0b4ba}
+.rec.hot{background:#f7faff}
+.more{text-align:center;font-size:13.5px;color:var(--g);padding:14px;background:#f7f8f9}
+.loading{display:none;position:absolute;inset:0;background:#fff;z-index:4;align-items:center;justify-content:center}
+.loading.on{display:flex}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:bl 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+/* route cards */
+.card{padding:18px 16px 16px;border-bottom:8px solid var(--bg);cursor:pointer}
+.card .tag{font-size:13.5px;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.card .dur{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.card .dur small{font-size:18px;font-weight:600;letter-spacing:0;margin-left:1px}
+.card .range{font-size:16px;color:var(--ink);margin-top:3px}
+.card .range .bar{display:inline-block;width:1px;height:12px;background:#d4d7db;margin:0 8px;vertical-align:-1px}
+.rbar{display:flex;height:20px;border-radius:10px;background:#eef0f2;margin:12px 0 4px;overflow:hidden;position:relative}
+.rbar .sg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#fff;font-weight:700;border-radius:10px;position:relative;min-width:22px}
+.rbar .sg.w{background:transparent;color:#888}
+.rbar .sg .bd{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:inherit;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.legs{margin-top:10px}
+.leg{display:flex;gap:10px;padding:6px 0;font-size:14px;align-items:flex-start}
+.leg .ln{width:58px;flex:none;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:4px}
+.leg .lst{flex:1}
+.leg .lst b{font-weight:600}
+.leg .rt{font-size:12.5px;margin-top:3px;color:var(--ink2)}
+.leg .rt em{font-style:normal;color:var(--bad);font-weight:700;margin-right:4px}
+.leg .rt .dir{color:var(--g);margin-left:4px}
+.leg .tbs{display:flex;gap:4px}
+.leg .tbs span{font-size:11px;border:1px solid #dfe2e6;border-radius:4px;padding:2px 5px;color:#555}
+.goBtn{margin-top:12px;height:40px;border:1px solid #dfe2e6;border-radius:8px;width:100%;color:var(--blue);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+/* improved card */
+.pc .top{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.badge{font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--blue2);color:var(--blue)}
+.st{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:12px;display:inline-flex;align-items:center;gap:5px}
+.st:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.ok{background:#e8f6ee;color:var(--ok)}.st.warn{background:#fff3e2;color:var(--warn)}.st.bad{background:#fdecec;color:var(--bad)}.st.off{background:#f1f2f4;color:var(--g)}
+.pc .main{display:flex;align-items:flex-end;justify-content:space-between;margin-top:4px}
+.pc .rec{font-size:40px;font-weight:800;letter-spacing:-1.2px;line-height:1.1;padding:0;border:0;height:auto;display:block}
+.pc .rec small{font-size:21px;font-weight:700;letter-spacing:-.3px;margin-right:4px}
+.pc .late{text-align:right;font-size:12.5px;color:var(--g);line-height:1.3}
+.pc .late b{display:block;font-size:17px;color:var(--ink);font-weight:700}
+.pc .res{font-size:15.5px;margin-top:8px}
+.pc .res b{font-weight:700}
+.pc .catch{margin-top:10px;background:var(--blue2);border-radius:10px;padding:9px 12px;font-size:14px;display:flex;gap:12px;flex-wrap:wrap}
+.pc .catch b{font-weight:700}
+.pc .catch .g{color:var(--ink2)}
+.pc.dead{opacity:.5}
+.pc.dead .rec{text-decoration:line-through;text-decoration-thickness:2px}
+.hint{margin:10px 16px 0;background:#eaf7ef;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#245c3c;line-height:1.45}
+.hint b{color:#0e7a43}
+/* detail */
+#s-detail .back{position:absolute;top:58px;left:12px;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18);display:grid;place-items:center;z-index:3}
+#s-detail .ttl{position:absolute;top:58px;left:62px;right:12px;height:42px;border-radius:21px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.14);display:flex;align-items:center;padding:0 16px;font-size:14.5px;font-weight:600;z-index:3;gap:6px;white-space:nowrap;overflow:hidden}
+.dSheet{position:absolute;left:0;right:0;bottom:0;top:330px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -2px 16px rgba(0,0,0,.12);overflow-y:auto;scrollbar-width:none;transition:top .32s cubic-bezier(.2,.8,.2,1)}
+.dSheet::-webkit-scrollbar{display:none}
+.dSheet.up{top:110px}
+.pass{margin:0 14px;border:1px solid #e6e8eb;border-radius:16px;overflow:hidden}
+.pass .a{padding:16px 16px 14px}
+.pass .lbl{font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.pass .big{font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-top:2px}
+.pass .big small{font-size:23px;font-weight:700;letter-spacing:-.3px;margin-right:5px}
+.pass .sent{font-size:15.5px;margin-top:6px}
+.pass .sent b{font-weight:700}
+.pass .dl{font-size:13px;color:var(--g);margin-top:4px}
+.tear{position:relative;height:0;border-top:2px dashed #dfe2e6;margin:0 14px}
+.tear:before,.tear:after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #e6e8eb}
+.tear:before{left:-26px;clip-path:inset(0 0 0 50%)}.tear:after{right:-26px;clip-path:inset(0 50% 0 0)}
+.pass .b{padding:14px 16px 16px}
+.ride{display:flex;align-items:center;gap:10px}
+.lnb{min-width:46px;height:26px;border-radius:13px;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;padding:0 8px}
+.ride .t{font-size:20px;font-weight:800}
+.ride .s{font-size:13.5px;color:var(--ink2)}
+.live{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:13.5px}
+.live .lv{color:var(--bad);font-weight:700;display:flex;align-items:center;gap:4px}
+.live .lv:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bad);animation:bl 1.2s infinite}
+.prog{height:6px;border-radius:3px;background:#eef0f2;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:3px;transition:width .4s}
+.whyBtn{margin:12px 14px 0;display:flex;justify-content:space-between;align-items:center;width:calc(100% - 28px);height:46px;padding:0 4px;font-size:15px;font-weight:700;border-bottom:1px solid var(--line)}
+.why{margin:0 14px;padding:6px 4px 4px;display:none}
+.why.on{display:block}
+.wl{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;color:var(--ink2)}
+.wl b{color:var(--ink);font-weight:600}
+.wl.sum{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;color:var(--ink);font-weight:700}
+.miss{margin-top:8px;border-radius:10px;padding:10px 12px;font-size:13.5px;background:#f6f7f8}
+.miss b{font-weight:700}
+.tgl{display:flex;justify-content:space-between;align-items:center;margin:0 14px;padding:14px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.tgl small{display:block;font-size:12.5px;color:var(--g);margin-top:2px}
+.sw2{width:48px;height:28px;border-radius:14px;background:#d4d7dc;position:relative;transition:.2s;flex:none}
+.sw2:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.sw2.on{background:var(--blue)}.sw2.on:after{left:23px}
+.cta{margin:16px 14px 30px;height:52px;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:700;width:calc(100% - 28px)}
+/* time sheet */
+#dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+#dim.on{opacity:1;pointer-events:auto}
+.bsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;z-index:31;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-bottom:30px}
+.bsheet.on{transform:none}
+.bsheet .hd{height:64px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;border-bottom:1px solid var(--line);position:relative}
+.bsheet .hd .x{position:absolute;right:14px;width:38px;height:38px;border-radius:50%;background:#f1f2f4;display:grid;place-items:center}
+.seg3{display:flex;margin:16px 14px;background:#f1f2f4;border-radius:24px;padding:4px}
+.seg3 button{flex:1;height:44px;border-radius:21px;font-size:16px;font-weight:600;color:#444}
+.seg3 button.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.desc{text-align:center;font-size:14px;color:var(--g);min-height:20px;margin-bottom:6px}
+.wheel{position:relative;height:180px;display:flex;justify-content:center;margin:0 12px}
+.wheel .hl{position:absolute;left:0;right:0;top:72px;height:36px;border-radius:18px;background:#f1f2f4;pointer-events:none}
+.col{height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;z-index:1;text-align:center;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.col::-webkit-scrollbar{display:none}
+.col div{height:36px;line-height:36px;scroll-snap-align:center;font-size:17px;color:#b4b8be;font-weight:600;cursor:pointer}
+.col div.sel{color:var(--blue);font-weight:800}
+.col .pad{height:72px;scroll-snap-align:none}
+.slack{padding:12px 16px 0}
+.slack .lb{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
+.slack .lb small{font-weight:500;color:var(--g)}
+.slack .cs{display:flex;gap:6px;flex-wrap:wrap}
+.slack .cs button{height:34px;padding:0 12px;border-radius:17px;border:1px solid #dfe2e6;font-size:13.5px;font-weight:600}
+.slack .cs button.on{border-color:var(--blue);background:var(--blue2);color:var(--blue)}
+.sbtns{display:flex;gap:8px;margin:18px 14px 0}
+.sbtns button{flex:1;height:54px;border-radius:12px;font-size:17px;font-weight:700}
+.sbtns .gy{background:#5d6168;color:#fff;flex:.55}
+.sbtns .bl{background:var(--blue);color:#fff}
+/* banner */
+#banner{position:absolute;top:10px;left:10px;right:10px;z-index:70;background:rgba(250,250,252,.96);backdrop-filter:blur(20px);border-radius:22px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.2);transform:translateY(-130%);transition:transform .4s cubic-bezier(.2,.9,.25,1.15);display:flex;gap:10px;cursor:pointer}
+#banner.on{transform:none}
+#banner .ai{width:38px;height:38px;border-radius:9px;background:var(--blue);flex:none;display:grid;place-items:center}
+#banner .bt{flex:1;font-size:14px;line-height:1.38}
+#banner .bt .h{display:flex;justify-content:space-between;font-weight:700}
+#banner .bt .h small{font-weight:500;color:var(--g);font-size:12px}
+#banner .bt .act{margin-top:6px;display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:13px;padding:5px 12px;border-radius:14px}
+/* toast */
+#toast{position:absolute;left:16px;right:16px;bottom:110px;z-index:65;background:#2b2e33;color:#fff;border-radius:12px;padding:13px 16px;font-size:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+/* panel */
+#panel{width:330px;max-height:calc(100% - 40px);overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.15);padding:18px;font-size:13.5px;flex:none}
+#panel.hide{display:none}
+#panel h3{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+#panel h3 small{font-weight:500;color:var(--g);font-size:11.5px}
+#panel .blk{padding:12px 0;border-top:1px solid var(--line)}
+#panel .blk:first-of-type{border-top:0;padding-top:0}
+#panel .lb{font-size:12px;font-weight:700;color:var(--g);margin-bottom:7px}
+#panel .clk{font-size:30px;font-weight:800;letter-spacing:-.5px}
+#panel .row{display:flex;gap:5px;flex-wrap:wrap}
+#panel .row button{height:32px;padding:0 11px;border-radius:8px;background:#f1f2f4;font-weight:600;font-size:13px}
+#panel .row button.on{background:var(--ink);color:#fff}
+#panel .demo{display:flex;align-items:center;gap:6px}
+#panel .demo button{height:40px;border-radius:10px;font-weight:700}
+#panel .demo .pv,#panel .demo .nx{width:44px;background:#f1f2f4;font-size:18px}
+#panel .demo .pl{flex:1;background:var(--blue);color:#fff}
+#panel .cap{margin-top:8px;background:#f6f7f9;border-radius:10px;padding:10px 12px;line-height:1.5;min-height:62px}
+#panel .cap b{color:var(--blue)}
+#panel .foot{font-size:11.5px;color:var(--g);line-height:1.5;padding-top:10px;border-top:1px solid var(--line)}
+#panel .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+#panel .kv span:nth-child(odd){color:var(--g)}
+#sub{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(20,22,26,.86);color:#fff;font-size:20px;font-weight:600;padding:12px 22px;border-radius:14px;max-width:80vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100}
+#sub.on{opacity:1}
+.mk{width:20px;height:20px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 8px rgba(11,107,255,.18),0 1px 4px rgba(0,0,0,.3)}
+.mkd{background:#fff;border:2px solid var(--bad);color:var(--bad);font-weight:800;font-size:12px;padding:4px 8px;border-radius:14px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.mks{background:#fff;border:2px solid var(--ok);color:var(--ok);font-weight:800;font-size:12px;padding:4px 8px;border-radius:14px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.mkt{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #888}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="phoneWrap"><div id="phone">
+  <div id="map"></div>
+  <div id="mapFb"></div>
+  <div id="sb"><span class="num" id="sbT">12:50</span><span class="isl"></span><span class="ic">
+   <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor" opacity=".35"/></svg>
+   <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.7 7.1a6.1 6.1 0 0 1 8.6 0l1.4-1.4a8.1 8.1 0 0 0-11.4 0zM.9 4.3a10 10 0 0 1 14.2 0L16.5 3A12 12 0 0 0-.5 3z" fill="currentColor"/></svg>
+   <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="9" rx="2" fill="currentColor"/><rect x="24" y="4" width="2" height="5" rx="1" fill="currentColor" opacity=".4"/></svg></span></div>
+
+  <!-- HOME -->
+  <section class="scr on" id="s-home">
+   <div class="hTop">
+    <div class="sbar" data-go="input"><svg class="logo" viewBox="0 0 24 24"><path d="M12 2.5c-4.1 0-7.3 3.2-7.3 7.2 0 5 6.2 11.2 6.8 11.8.3.3.7.3 1 0 .6-.6 6.8-6.8 6.8-11.8 0-4-3.2-7.2-7.3-7.2z" fill="#0B6BFF"/><circle cx="12" cy="9.7" r="2.7" fill="#fff"/></svg><span class="ph">지도 검색</span>
+     <svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg>
+     <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z" fill="#4c8dff" opacity=".9"/></svg></div>
+    <button class="dirBtn" data-go="input" aria-label="길찾기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6a3 3 0 0 1 3-3h11M15 6l4 4-4 4"/></svg></button>
+   </div>
+   <div class="chips">
+    <span class="chip"><i style="background:#4c8dff"></i>맛집</span><span class="chip"><i style="background:#ff7a45"></i>카페</span><span class="chip"><i style="background:#22b573"></i>지하철</span><span class="chip"><i style="background:#8a63d2"></i>주차장</span><span class="chip"><i style="background:#f2b200"></i>편의점</span><span class="chip"><i style="background:#e5322d"></i>병원</span>
+   </div>
+   <div class="wx"><svg width="18" height="14" viewBox="0 0 24 18"><path d="M7 17a5 5 0 0 1-.6-10A6 6 0 0 1 18 6.5a4.5 4.5 0 0 1-.5 10.5z" fill="#c7ccd4"/></svg>3°<small>맑음</small></div>
+   <div class="fabs">
+    <button class="fab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg></button>
+    <button class="fab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg></button>
+    <button class="fab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
+   </div>
+   <button class="locBtn" style="bottom:282px" id="locBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+   <div class="hSheet" id="hSheet"><div class="grab"></div>
+    <div class="seg2"><button class="on"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2.5c-4 0-7 3-7 7 0 5 6.4 11.4 7 12 .6-.6 7-7 7-12 0-4-3-7-7-7z" fill="#0B6BFF"/><circle cx="12" cy="9.5" r="2.5" fill="#fff"/></svg>마포구 서교동</button><button>🔥 전국 트렌드</button></div>
+    <div class="trend"><h4>지금 서교동에서 많이 찾는 곳</h4><div class="tcards"><div class="tcard"><span>카페 거리</span></div><div class="tcard" style="background:linear-gradient(160deg,#f1e9df,#e4d6c4)"><span>공연장</span></div><div class="tcard" style="background:linear-gradient(160deg,#e3efe6,#cfe2d4)"><span>공원</span></div></div></div>
+   </div>
+   <div class="tabbar">
+    <button class="on"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2.5c-4 0-7 3-7 7 0 5 6.4 11.4 7 12 .6-.6 7-7 7-12 0-4-3-7-7-7z" fill="currentColor"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg>발견</button>
+    <button><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>예약</button>
+    <button data-go="input"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z" fill="currentColor"/><path d="M9 15v-3a2 2 0 0 1 2-2h4M13 8l2 2-2 2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>이동</button>
+    <button><svg width="24" height="24" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z" fill="currentColor"/></svg>저장</button>
+    <button><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>MY</button>
+   </div>
+  </section>
+
+  <!-- INPUT -->
+  <section class="scr" id="s-input" style="background:#fff">
+   <div class="dHead" style="position:relative;top:50px">
+    <div class="io"><div class="sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></div>
+     <div class="rows"><div class="row"><span class="dot"></span><span class="t">내 위치: 홍대입구역 2호선</span></div><div class="row"><span class="dot r"></span><span class="t ph" id="toPh">도착지 입력</span></div></div>
+     <div class="side"><button data-go="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+    <div class="modes"><button class="on" style="min-width:56px;padding:0 14px">${BUS}</button><button>${CAR}</button><button>${WALK}</button><button>${BIKE}</button></div>
+   </div>
+   <div style="position:absolute;top:212px;left:0;right:0;bottom:0;overflow-y:auto">
+    <div class="quick"><span class="q"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg></i>집</span><span class="q"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M4 8h16v12H4zM9 8V5h6v3"/></svg></i>회사</span><span style="color:#aaa">›</span><span class="sv">☆ 저장</span></div>
+    <div class="rec hot" id="pickDest"><span class="pin">${PIN}</span><span class="n"><b>경복궁 광화문</b> <span style="color:#8b9099;font-size:13px">· 서울 종로구 사직로 161</span></span><span class="d">10.29.</span><span class="x">✕</span></div>
+    <div class="rec"><span class="pin">${PIN}</span><span class="n">홍익대학교 정문</span><span class="d">10.27.</span><span class="x">✕</span></div>
+    <div class="rec"><span class="pin">${PIN}</span><span class="n">연남동 카페거리</span><span class="d">10.25.</span><span class="x">✕</span></div>
+    <div class="rec"><span class="pin">${PIN}</span><span class="n">합정역 2호선</span><span class="d">10.24.</span><span class="x">✕</span></div>
+    <div class="more">최근 장소 더보기 ›</div>
+    <div class="rec"><span class="pin">${BUSS}</span><span class="n">홍대입구역 2호선 → <b>광화문역</b></span><span class="d">10.22.</span><span class="x">✕</span></div>
+    <div class="rec"><span class="pin">${BUSS}</span><span class="n">홍대입구역 2호선 → <b>시청역</b></span><span class="d">10.20.</span><span class="x">✕</span></div>
+    <div class="rec"><span class="pin">${BUSS}</span><span class="n">서울 마포구 양화로 → <b>경복궁역</b></span><span class="d">10.18.</span><span class="x">✕</span></div>
+   </div>
+  </section>
+
+  <!-- LIST -->
+  <section class="scr" id="s-list" style="background:#fff">
+   <div class="dHead">
+    <div class="io compact"><div class="sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></div>
+     <div class="rows"><div class="row"><span class="dot"></span><span class="t">홍대입구역 2호선</span></div><div class="row"><span class="dot r"></span><span class="t">경복궁 광화문</span></div></div>
+     <div class="side"><button data-go="input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span style="font-size:18px;line-height:1">⋮</span></div></div>
+    <div class="modes"><button class="on" id="modeDur">${BUS}<span class="num">28분</span></button><button>${CAR}</button><button>${WALK}</button><button>${BIKE}</button></div>
+    <div class="sub" id="subTabs"><button class="on">전체</button><button>버스 <b>1</b></button><button>지하철 <b>2</b></button><button>버스+지하철 <b>0</b></button></div>
+    <div class="opt"><button class="when num" id="whenBtn">오늘 12:50 출발 ▾</button><span class="sort">최적 경로순 ▾</span></div>
+   </div>
+   <div class="body" id="listBody" style="top:300px"></div>
+   <div class="loading" id="loading" style="top:300px"><div class="dots"><i></i><i></i><i></i></div></div>
+  </section>
+
+  <!-- DETAIL -->
+  <section class="scr" id="s-detail">
+   <button class="back" data-go="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <div class="ttl" id="dTitle"></div>
+   <div class="dSheet" id="dSheet"></div>
+  </section>
+
+  <div id="dim"></div>
+  <div class="bsheet" id="timeSheet">
+   <div class="hd">시간 설정<button class="x" id="tsX"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+   <div class="seg3" id="tsSeg"><button data-m="depart">출발</button><button data-m="arrive">약속(도착)</button></div>
+   <div class="desc" id="tsDesc"></div>
+   <div class="wheel"><div class="hl"></div><div class="col" id="cD" style="width:120px"></div><div class="col" id="cA" style="width:64px"></div><div class="col" id="cH" style="width:54px"></div><div class="col" id="cM" style="width:54px"></div></div>
+   <div class="slack" id="tsSlack"><div class="lb">어떤 약속인가요? <small>도착 여유를 정해요</small></div><div class="cs" id="slackCs"></div></div>
+   <div class="sbtns"><button class="gy" id="tsNow">지금 출발</button><button class="bl" id="tsOk">확인</button></div>
+  </div>
+  <div id="banner"></div>
+  <div id="toast"></div>
+  <div id="homebar"></div>
+ </div></div>
+
+ <aside id="panel">
+  <div class="blk"><h3>시연 패널 <small>P 키로 숨기기</small></h3>
+   <div class="lb">시연 시계 (토요일)</div>
+   <div style="display:flex;align-items:baseline;gap:10px"><div class="clk num" id="pClk">12:50:00</div><span id="pSpd" style="color:var(--g)">정지</span></div>
+   <div class="row" style="margin-top:8px" id="spdRow"><button data-s="0" class="on">정지</button><button data-s="1">1배</button><button data-s="10">10배</button><button data-s="60">60배</button><button id="plus5">+5분</button></div>
+  </div>
+  <div class="blk"><div class="lb">상황 넣기</div>
+   <div class="row" id="sitRow"><button data-x="normal" class="on">정상 운행</button><button data-x="d2">2호선 서행 +8분</button><button data-x="s5">5호선 운행 중단</button></div>
+  </div>
+  <div class="blk"><div class="lb">단계별 시연 (← → 키)</div>
+   <div class="demo"><button class="pv" id="pv">‹</button><button class="pl" id="pl">▶ 자동 시연</button><button class="nx" id="nx">›</button></div>
+   <div class="cap" id="cap">→ 키나 ›를 누르면 한 단계씩 진행돼요.</div>
+   <div class="row" style="margin-top:8px"><button id="subBtn">화면 아래 자막 켜기</button><button id="reset">처음으로</button></div>
+  </div>
+  <div class="blk"><div class="lb">지금 계산값 (약속 토 14:00)</div><div class="kv num" id="kv"></div></div>
+  <div class="foot">UX디자인 6조 「약속 탑승권」 · 수업용 컨셉 프로토타입<br>지도: 네이버 지도 API · 경로·도착 데이터는 시연용 가상값</div>
+ </aside>
+</div>
+<div id="sub"></div>
+
+<script>
+// ---------- icons ----------
+const BUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-1.3A2 2 0 0 1 4 17V5a2 2 0 0 1 2-2zm0 3v5h12V6zm1.5 8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm9 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>';
+const CAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 5.5A2 2 0 0 1 8.5 4h7a2 2 0 0 1 1.9 1.5L19 10a2 2 0 0 1 1.5 2v5a1 1 0 0 1-1 1H19v1.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V18H8v1.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V18h-.5a1 1 0 0 1-1-1v-5A2 2 0 0 1 5 10zM7 10h10l-1.2-4H8.2zm0 3a1.2 1.2 0 1 0 0 2.4A1.2 1.2 0 0 0 7 13zm10 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>';
+const WALK='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="13.5" cy="4" r="2"/><path d="m10.2 8.3 2.6-1.2a1.6 1.6 0 0 1 2 .6l1.6 2.8 2.4 1.2-.8 1.6-3-1.4-.9-1.5-.9 3.8 2.3 2.3V22h-2v-4.6l-2.4-2.4-1 4.6L8 22l1.6-7.2.9-4-1.1.6V14h-2V10.2z"/></svg>';
+const BIKE='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9 9h6l3.5 7.5M12 16.5 9 9M14 6h2.5l1.5 3"/><circle cx="14.5" cy="4.5" r="1" fill="currentColor"/></svg>';
+const PIN='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c-4 0-7 3-7 7 0 5 6.4 11.4 7 12 .6-.6 7-7 7-12 0-4-3-7-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg>';
+const BUSS=BUS.replace('width="20" height="20"','width="18" height="18"');
+const SUBI='<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-2 2.8l1.6 2.2h-2.5l-1.4-2H8.3l-1.4 2H4.4L6 17.8A3 3 0 0 1 4 15V6a3 3 0 0 1 3-3zm-.5 3v5h11V6zM8 13.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>';
+const BUSI=BUS.replace('width="20" height="20" viewBox="0 0 24 24" fill="currentColor"','width="12" height="12" viewBox="0 0 24 24" fill="#fff"');
+document.querySelectorAll('.scr').forEach(s=>{s.innerHTML=s.innerHTML.replace(/\$\{(BUS|CAR|WALK|BIKE|PIN|BUSS)\}/g,(m,k)=>({BUS,CAR,WALK,BIKE,PIN,BUSS})[k])});
+
+// ---------- data (시연용 가상값) ----------
+const LINE={'2':{c:'var(--l2)',hex:'#00A84D',n:'2호선'},'3':{c:'var(--l3)',hex:'#EF7C1C',n:'3호선'},'5':{c:'var(--l5)',hex:'#996CAC',n:'5호선'},'273':{c:'var(--bus)',hex:'#2a5dd8',n:'273'}};
+const P={HD:[37.5572,126.9245],SC:[37.5552,126.9369],ED:[37.5567,126.9460],AH:[37.5572,126.9558],CJ:[37.5600,126.9637],SDM:[37.5658,126.9666],GHM:[37.5710,126.9768],CH:[37.5636,126.9757],EJI:[37.5660,126.9826],EJ3:[37.5663,126.9927],JR3:[37.5715,126.9918],AG:[37.5765,126.9854],GBG:[37.5759,126.9735],DEST:[37.5759,126.9769],SCR:[37.5598,126.9370],GHB:[37.5717,126.9763],HDB:[37.5568,126.9238]};
+const ROUTES=[
+ {id:'R1',title:'2호선 → 5호선',fare:1550,access:1,line:'2',stop:'홍대입구역',dir:'시청 방면',door:'3-2 문',times:[780,784,788,792,796,800,805,809,812,816,820],
+  legs:[{k:'walk',m:1,lb:'승강장까지 도보'},{k:'ride',ln:'2',m:10,from:'홍대입구',to:'충정로'},{k:'xfer',m:5,lb:'충정로 환승 (도보 4분·대기 1분)'},{k:'ride',ln:'5',m:5,from:'충정로',to:'광화문',dir:'마천 방면'},{k:'walk',m:8,lb:'2번 출구 → 광화문 정문 도보'}],
+  path:[['2',[P.HD,P.SC,P.ED,P.AH,P.CJ]],['5',[P.CJ,P.SDM,P.GHM]],['w',[P.GHM,P.DEST]]]},
+ {id:'R2',title:'2호선 → 3호선',fare:1550,access:1,line:'2',stop:'홍대입구역',dir:'시청 방면',door:'7-1 문',times:[780,784,788,792,796,800,805,809,812,816,820],
+  legs:[{k:'walk',m:1,lb:'승강장까지 도보'},{k:'ride',ln:'2',m:13,from:'홍대입구',to:'을지로3가'},{k:'xfer',m:6,lb:'을지로3가 환승 (도보 4분·대기 2분)'},{k:'ride',ln:'3',m:6,from:'을지로3가',to:'경복궁',dir:'대화 방면'},{k:'walk',m:8,lb:'5번 출구 → 광화문 정문 도보'}],
+  path:[['2',[P.HD,P.SC,P.ED,P.AH,P.CJ,P.CH,P.EJI,P.EJ3]],['3',[P.EJ3,P.JR3,P.AG,P.GBG]],['w',[P.GBG,P.DEST]]]},
+ {id:'R3',title:'간선 273',fare:1500,access:2,line:'273',stop:'홍대입구역 정류장',dir:'광화문 방면',door:'',times:[777,785,793,801,809,817,825],
+  legs:[{k:'walk',m:2,lb:'정류장까지 도보'},{k:'ride',ln:'273',m:30,from:'홍대입구역',to:'광화문역'},{k:'walk',m:8,lb:'정류장 → 광화문 정문 도보'}],
+  path:[['273',[P.HDB,P.SCR,P.ED,P.SDM,P.GHB]],['w',[P.GHB,P.DEST]]]}
+];
+const SLACKS=[['친구 약속',5],['수업',10],['처음 가는 곳',15],['면접·시험',30]];
+
+// ---------- state ----------
+const S0=()=>({clock:770*60,speed:0,screen:'home',mode:'depart',departAt:null,appt:840,slack:15,d2:0,s5:false,sel:'R1',why:false,alarm:true,watch:true,fired:{},prevRec:null,sub:false});
+let S=S0();
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>{m=Math.round(m);return pad(Math.floor(m/60))+':'+pad(m%60)};
+const ko=m=>{m=Math.round(m);let h=Math.floor(m/60),mm=m%60;const ap=h<12?'오전':'오후';let h12=h%12||12;return {ap,t:h12+':'+pad(mm),full:ap+' '+h12+':'+pad(mm)}};
+const now=()=>S.clock/60;
+
+// ---------- engine ----------
+function ride(r){let s=0;r.legs.forEach((l,i)=>{if(i===0)return;s+=l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0)});return s}
+function avail(r){return !(S.s5&&r.legs.some(l=>l.ln==='5'))}
+function plan(r){
+ const rd=ride(r);if(!avail(r))return null;
+ const ts=r.times;const target=S.appt-S.slack;
+ let rec=null,dead=null;
+ for(const v of ts){const a=v+rd;if(a<=target)rec=v;if(a<=S.appt)dead=v}
+ if(rec===null)rec=ts[0];
+ const i=ts.indexOf(rec),nx=ts[i+1];
+ const xferAt=(()=>{let t=rec;for(const l of r.legs.slice(1)){if(l.k==='xfer'){t+=l.m;return t}t+=l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0)}return null})();
+ const ln2=r.legs.filter(l=>l.k==='ride')[1];
+ return {r,rd,board:rec,dep:rec-r.access,arr:rec+rd,dead:dead!==null?dead-r.access:null,deadArr:dead!==null?dead+rd:null,miss:nx!==undefined?nx+rd:null,missBoard:nx,xferAt,ln2,total:rd+r.access};
+}
+function departPlan(r){
+ if(!avail(r))return null;const rd=ride(r);const t0=(S.departAt??now())+r.access;
+ const v=r.times.find(x=>x>=t0)??r.times[r.times.length-1];
+ return {r,board:v,dep:v-r.access,arr:v+rd,total:v+rd-(S.departAt??now())};
+}
+function status(p){
+ const left=p.dep-now();
+ if(left>5)return {c:'ok',t:'여유 · 출발까지 '+cd(left)};
+ if(left>0)return {c:'warn',t:'지금 출발 · '+cd(left)+' 남음'};
+ if(p.dead!==null&&now()<=p.dead)return {c:'bad',t:'마감 임박 · 늦어도 '+ko(p.dead).t};
+ return {c:'off',t:'지금 출발하면 늦어요'};
+}
+function cd(min){const s=Math.max(0,Math.round(min*60));return Math.floor(s/60)+'분 '+pad(s%60)+'초'}
+function plans(){return ROUTES.map(r=>({r,p:plan(r)}))}
+function ranked(){const ps=plans().filter(x=>x.p);ps.sort((a,b)=>b.p.dep-a.p.dep||a.p.arr-b.p.arr);return ps}
+
+// ---------- render: bar ----------
+function bar(r,extra){
+ const rd=r.legs.reduce((s,l)=>s+l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0),0);
+ return '<div class="rbar">'+r.legs.map(l=>{const m=l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0);const w=Math.max(8,m/rd*100);
+  if(l.k==='ride'){const L=LINE[l.ln];return `<div class="sg num" style="width:${w}%;background:${L.c};padding-left:16px"><span class="bd" style="background:${L.c}">${l.ln==='273'?BUSI:SUBI}</span>${m}분</div>`}
+  return `<div class="sg w num" style="width:${w}%">${m}분</div>`}).join('')+'</div>';
+}
+function legRows(r,p){
+ const rides=r.legs.filter(l=>l.k==='ride');
+ return '<div class="legs">'+rides.map((l,i)=>{const L=LINE[l.ln];
+  let rt='';
+  if(i===0){const nxt=r.times.filter(v=>v>=now()+0.01).slice(0,2);rt=nxt.map((v,j)=>`<div class="rt"><em class="num">${Math.max(0,Math.round(v-now()))}분</em>${j===0?'이번':'다음'} 차<span class="dir">${r.dir}</span></div>`).join('')}
+  else rt=`<div class="rt" style="color:var(--g)">${l.dir||''}</div>`;
+  return `<div class="leg"><div class="ln" style="color:${L.c}">${l.ln==='273'?'■ 간선':'■ '+L.n}</div><div class="lst"><b>${l.from}${l.ln==='273'?'':'역'}</b>${i===0&&p?'':''}${rt}</div>${i===0?'<div class="tbs"><span>실시간</span><span>시간표</span></div>':''}</div>`}).join('')
+  +`<div class="leg"><div class="ln" style="color:#888">○ 하차</div><div class="lst">${rides[rides.length-1].to}${rides[rides.length-1].ln==='273'?'':'역'}</div></div></div>`;
+}
+
+// ---------- render: list ----------
+function renderList(){
+ const arr=S.mode==='arrive';
+ const wb=$('#whenBtn');
+ if(arr){wb.className='when arr num';wb.innerHTML=`토 ${ko(S.appt).full} 도착 · 여유 ${S.slack}분 ▾`}
+ else{wb.className='when num';const t=S.departAt??now();wb.innerHTML=`${S.departAt===null?'오늘':'토'} ${hm(t)} 출발 ▾`}
+ let h='';
+ if(arr){
+  h+=`<div class="hint">맨 위 경로의 <b>권장 출발</b> 시각에 나서면 돼요. 왜 그 시각인지 <b>근거</b>도 함께 보여 줘요.</div>`;
+  const rk=ranked();
+  rk.forEach((x,i)=>{const p=x.p,r=x.r,st=status(p),k=ko(p.dep);
+   const early=S.appt-p.arr;
+   h+=`<div class="card pc ${st.c==='off'?'dead':''}" data-r="${r.id}">
+    <div class="top">권장 출발 ${i===0?'<span class="badge">추천</span>':''}<span class="st ${st.c} num">${st.t}</span></div>
+    <div class="main"><div class="rec num"><small>${k.ap}</small>${k.t}</div><div class="late">늦어도<b class="num">${p.dead!==null?ko(p.dead).full:'-'}</b></div></div>
+    <div class="res num">${ko(p.arr).full} 도착 · <b>약속 ${early}분 전</b> <span style="color:var(--g)">· ${r.title} · ${p.total}분</span></div>
+    <div class="catch num"><span><span class="g">탈 차</span> <b>${ko(p.board).full}</b> ${LINE[r.line].n}${r.line==='273'?'번':''}</span>${p.xferAt?`<span><span class="g">환승</span> <b>${ko(p.xferAt).full}</b> ${LINE[p.ln2.ln].n}</span>`:''}</div>
+    ${bar(r)}${legRows(r,p)}
+    <button class="goBtn" data-r="${r.id}">${BUSS} 출발 계획 보기</button></div>`});
+  ROUTES.filter(r=>!avail(r)).forEach(r=>{h+=`<div class="card" style="opacity:.55;cursor:default"><div class="tag" style="color:var(--bad)">운행 중단</div><div style="font-size:16px;font-weight:700;margin-top:4px">${r.title}</div><div style="font-size:13.5px;color:var(--g);margin-top:4px">5호선 운행 중단으로 지금은 이용할 수 없어요.</div></div>`});
+ }else{
+  const ps=ROUTES.map(r=>departPlan(r)).filter(Boolean).sort((a,b)=>a.arr-b.arr);
+  const shortest=Math.min(...ps.map(p=>p.total));
+  ps.forEach((p,i)=>{const r=p.r;
+   h+=`<div class="card" data-r="${r.id}"><div class="tag">${i===0?'최적':p.total===shortest?'최소시간':r.line==='273'?'버스':'최소환승'}</div>
+   <div class="dur num">${Math.round(p.total)}<small>분</small></div>
+   <div class="range num">${ko(p.dep).full} - ${ko(p.arr).full}<span class="bar"></span>${r.fare.toLocaleString()}원</div>
+   ${bar(r)}${legRows(r,null)}<button class="goBtn" data-r="${r.id}">${BUSS} 바로 안내시작</button></div>`});
+ }
+ $('#listBody').innerHTML=h;
+ const top=arr?ranked()[0]?.p:ROUTES.map(departPlan).filter(Boolean).sort((a,b)=>a.arr-b.arr)[0];
+ $('#modeDur').innerHTML=BUS+'<span class="num">'+(top?Math.round(top.total)+'분':'')+'</span>';
+}
+
+// ---------- render: detail ----------
+function renderDetail(){
+ const r=ROUTES.find(x=>x.id===S.sel);const p=plan(r);
+ $('#dTitle').innerHTML=`<span style="color:${LINE[r.line].c};font-weight:800">●</span> ${r.title} · 경복궁 광화문`;
+ if(!p){$('#dSheet').innerHTML='<div class="grab"></div><div style="padding:20px;font-size:15px">이 경로는 지금 이용할 수 없어요.</div>';return}
+ const st=status(p),k=ko(p.dep);
+ const early=S.appt-p.arr;
+ const left=Math.max(0,p.dep-now());const span=30;const pct=Math.max(0,Math.min(100,(1-left/span)*100));
+ const nextV=r.times.find(v=>v>=now()+0.01);
+ let t=p.dep,lines=[];
+ lines.push(['출발',ko(p.dep).full]);
+ r.legs.forEach((l,i)=>{const m=l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0);
+  if(l.k==='walk')lines.push([l.lb,m+'분']);
+  else if(l.k==='xfer')lines.push([l.lb,m+'분']);
+  else lines.push([`${LINE[l.ln].n}${l.ln==='273'?'번':''} 승차 (${l.from} → ${l.to})${l.ln==='2'&&S.d2?' · 서행 +'+S.d2+'분':''}`,m+'분'])});
+ const missOk=p.miss!==null&&p.miss<=S.appt;
+ $('#dSheet').innerHTML=`<div class="grab" id="dGrab"></div>
+ <div class="pass">
+  <div class="a"><div class="lbl">권장 출발 <span class="st ${st.c} num">${st.t}</span></div>
+   <div class="big num"><small>${k.ap}</small>${k.t}</div>
+   <div class="sent num">${ko(p.arr).full} 도착 · <b>약속 ${early}분 전</b></div>
+   <div class="dl num">${p.dead!==null?`${ko(p.dead).full} 이후 출발하면 ${ko(S.appt).t}에 늦어요`:''}</div></div>
+  <div class="tear"></div>
+  <div class="b"><div class="lbl" style="font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px">탈 차</div>
+   <div class="ride"><span class="lnb" style="background:${LINE[r.line].c}">${LINE[r.line].n}</span><span class="t num">${ko(p.board).full}</span><span class="s">${r.stop} · ${r.dir}${r.door?' · '+r.door:''}</span></div>
+   ${p.xferAt?`<div class="ride" style="margin-top:8px"><span class="lnb" style="background:${LINE[p.ln2.ln].c}">${LINE[p.ln2.ln].n}</span><span class="t num" style="font-size:16px">${ko(p.xferAt).full}</span><span class="s">${p.ln2.from} 환승 · ${p.ln2.dir||''}</span></div>`:''}
+   <div class="live num"><span class="lv">실시간</span>${nextV!==undefined?`${r.stop} 다음 차 ${Math.max(0,Math.round(nextV-now()))}분 후 (${hm(nextV)})`:''}</div>
+   <div class="prog"><i style="width:${pct}%"></i></div>
+   <div style="font-size:12.5px;color:var(--g);margin-top:5px" class="num">출발까지 ${cd(left)}</div>
+  </div>
+ </div>
+ <button class="whyBtn" id="whyBtn">근거 보기 <span>${S.why?'▴':'▾'}</span></button>
+ <div class="why ${S.why?'on':''}">
+  ${lines.map(l=>`<div class="wl"><span>${l[0]}</span><b class="num">${l[1]}</b></div>`).join('')}
+  <div class="wl sum"><span>도착</span><span class="num">${ko(p.arr).full}</span></div>
+  <div class="wl"><span>반영한 여유 (${SLACKS.find(s=>s[1]===S.slack)?.[0]||'직접'})</span><b class="num">${S.slack}분</b></div>
+  <div class="miss num">${p.miss!==null?(missOk?`한 대 놓쳐도 <b>${ko(p.miss).full} 도착</b> · 괜찮아요`:`<b style="color:var(--bad)">이 차는 꼭 타세요</b> · 다음 차면 ${ko(p.miss).full} 도착`):''}</div>
+ </div>
+ <div class="tgl"><div>출발 알림<small>권장 출발 15분 전에 알려요</small></div><span class="sw2 ${S.alarm?'on':''}" id="swA"></span></div>
+ <div class="tgl"><div>바뀌면 먼저 알림<small>지연·운행 중단으로 출발 시각이 바뀌면 알려요</small></div><span class="sw2 ${S.watch?'on':''}" id="swW"></span></div>
+ <button class="cta" id="ctaBtn">${now()>=p.dep-1?'지금 출발 · 안내 시작':'이 계획으로 출발하기'}</button>`;
+}
+
+// ---------- map ----------
+let MAP=null,OV=[],NV=null;
+function mapReady(){return !!(window.naver&&naver.maps&&MAP)}
+function ll(a){return new naver.maps.LatLng(a[0],a[1])}
+function clearOv(){OV.forEach(o=>o.setMap(null));OV=[]}
+function mk(pos,html,anchor){const m=new naver.maps.Marker({position:ll(pos),map:MAP,icon:{content:html,anchor:anchor||new naver.maps.Point(10,10)}});OV.push(m);return m}
+function drawHome(){if(!mapReady())return;clearOv();mk(P.HD,'<div class="mk"></div>');MAP.setCenter(ll([37.5568,126.9262]));MAP.setZoom(15,true)}
+function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id===S.sel);
+ const b=new naver.maps.LatLngBounds();
+ r.path.forEach(([k,pts])=>{const walk=k==='w';const pl=new naver.maps.Polyline({map:MAP,path:pts.map(ll),strokeColor:walk?'#7d838c':LINE[k].hex,strokeWeight:walk?5:8,strokeStyle:walk?'shortdot':'solid',strokeLineCap:'round',strokeLineJoin:'round',strokeOpacity:(S.s5&&k==='5')?.35:1});OV.push(pl);
+  if(!walk){const o=new naver.maps.Polyline({map:MAP,path:pts.map(ll),strokeColor:'#fff',strokeWeight:12,strokeOpacity:.9,zIndex:-1});OV.push(o)}
+  pts.forEach(p=>b.extend(ll(p)))});
+ r.path.forEach(([k,pts],i)=>{if(i>0&&k!=='w')mk(pts[0],'<div class="mkt" style="border-color:'+LINE[k].hex+'"></div>',new naver.maps.Point(7,7))});
+ mk(r.path[0][1][0],'<div class="mks">출발</div>',new naver.maps.Point(22,30));
+ mk(P.DEST,'<div class="mkd">도착</div>',new naver.maps.Point(22,30));
+ MAP.fitBounds(b,{top:120,right:40,bottom:530,left:40});
+}
+function initMap(){
+ try{MAP=new naver.maps.Map('map',{center:ll([37.5568,126.9262]),zoom:15,scaleControl:false,mapDataControl:false,logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});drawHome()}catch(e){fallback()}
+}
+function fallback(){$('#mapFb').style.display='block';$('#mapFb').innerHTML=`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><rect width="390" height="844" fill="#f2efe6"/>
+ <g stroke="#fff" stroke-width="14" fill="none"><path d="M-20 300 L420 260"/><path d="M120 -20 L160 880"/><path d="M-20 560 L420 600"/><path d="M300 -20 L250 880"/></g>
+ <g stroke="#fff" stroke-width="6" fill="none"><path d="M-20 180 L420 150M-20 440 L420 420M-20 700 L420 730M60 -20 L80 880M220 -20 L200 880M360 -20 L340 880"/></g>
+ <path d="M-20 520 C100 470 250 640 420 560" stroke="#a8d4f2" stroke-width="40" fill="none"/>
+ <rect x="230" y="90" width="90" height="60" rx="8" fill="#d7ead2"/><rect x="20" y="620" width="70" height="80" rx="8" fill="#d7ead2"/>
+ <path d="M-20 330 L420 290" stroke="#00A84D" stroke-width="4" opacity=".8"/>
+ <circle cx="150" cy="315" r="10" fill="#0B6BFF" stroke="#fff" stroke-width="3"/></svg>`}
+window.navermap_authFailure=function(){console.warn('네이버 지도 인증 실패: 콘솔의 Web 서비스 URL에 지금 주소가 등록됐는지 확인하세요.');fallback()};
+(function(){const s=document.createElement('script');s.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=r938covf1i';s.onload=()=>{if(window.naver&&naver.maps)initMap();else fallback()};s.onerror=fallback;document.head.appendChild(s);setTimeout(()=>{if(!MAP)fallback()},6000)})();
+
+// ---------- navigation ----------
+function go(scr,opt={}){
+ const prev=S.screen;S.screen=scr;
+ document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on','in-r','in-f'));
+ const el=$('#s-'+scr);el.classList.add('on');
+ const order={home:0,input:1,list:2,detail:3};
+ if(!opt.instant&&prev!==scr)el.classList.add(order[scr]>order[prev]?(scr==='input'?'in-f':'in-r'):'in-f');
+ if(scr==='home')drawHome();
+ if(scr==='list')renderList();
+ if(scr==='detail'){renderDetail();drawRoute();$('#dSheet').classList.remove('up');$('#dSheet').scrollTop=0}
+}
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const c=e.target.closest('#listBody [data-r]');if(c){const r=ROUTES.find(x=>x.id===c.dataset.r);if(!avail(r))return;S.sel=r.id;S.why=false;if(S.mode==='arrive')go('detail');else toast('도착 시각을 정하면 출발 계획을 보여 줘요');return}
+});
+$('#pickDest').onclick=()=>toList();
+function toList(cb){$('#toPh').textContent='경복궁 광화문';$('#toPh').classList.remove('ph');go('list');const L=$('#loading');L.classList.add('on');setTimeout(()=>{L.classList.remove('on');cb&&cb()},700)}
+$('#whenBtn').onclick=()=>openTS();
+$('#dSheet').addEventListener('click',e=>{
+ if(e.target.closest('#whyBtn')){S.why=!S.why;renderDetail();if(S.why)$('#dSheet').classList.add('up')}
+ if(e.target.closest('#swA')){S.alarm=!S.alarm;renderDetail();toast(S.alarm?'출발 15분 전에 알려 드릴게요':'출발 알림을 껐어요')}
+ if(e.target.closest('#swW')){S.watch=!S.watch;renderDetail()}
+ if(e.target.closest('#dGrab'))$('#dSheet').classList.toggle('up');
+ if(e.target.closest('#ctaBtn'))toast('출발 계획을 저장했어요. 바뀌면 먼저 알려 드릴게요');
+});
+
+// ---------- home sheet drag ----------
+(function(){const sh=$('#hSheet');let y0=0,t0=330,cur=330,dragging=false;
+ sh.addEventListener('pointerdown',e=>{dragging=true;y0=e.clientY;t0=cur;sh.classList.add('drag');sh.setPointerCapture(e.pointerId)});
+ sh.addEventListener('pointermove',e=>{if(!dragging)return;const sc=parseFloat(getComputedStyle($('#phoneWrap')).getPropertyValue('--s')||1);cur=Math.max(40,Math.min(400,t0+(e.clientY-y0)/sc));sh.style.transform=`translateY(${cur}px)`});
+ sh.addEventListener('pointerup',()=>{dragging=false;sh.classList.remove('drag');cur=cur<200?60:330;sh.style.transform=`translateY(${cur}px)`});
+})();
+
+// ---------- time sheet ----------
+const TS={mode:'arrive',d:0,a:1,h:2,m:0,slack:15};
+const COLS={cD:['오늘(토)','내일(일)','11월 2일(월)'],cA:['오전','오후'],cH:[1,2,3,4,5,6,7,8,9,10,11,12],cM:Array.from({length:12},(_,i)=>pad(i*5))};
+function buildCol(id){const el=$('#'+id);el.innerHTML='<div class="pad"></div>'+COLS[id].map((v,i)=>`<div data-i="${i}">${v}</div>`).join('')+'<div class="pad"></div>';
+ let tm;el.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>selCol(id,Math.round(el.scrollTop/36),false),80);markCol(id,Math.round(el.scrollTop/36))});
+ el.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d)selCol(id,+d.dataset.i,true)})}
+function markCol(id,i){$('#'+id).querySelectorAll('[data-i]').forEach(d=>d.classList.toggle('sel',+d.dataset.i===i))}
+function selCol(id,i,scroll){i=Math.max(0,Math.min(COLS[id].length-1,i));const key={cD:'d',cA:'a',cH:'h',cM:'m'}[id];TS[key]=i;markCol(id,i);if(scroll)$('#'+id).scrollTo({top:i*36,behavior:'smooth'})}
+['cD','cA','cH','cM'].forEach(buildCol);
+function setWheel(min,smooth){const h=Math.floor(min/60),m=Math.round(min%60/5)%12;const vals={cD:0,cA:h>=12?1:0,cH:((h%12)||12)-1,cM:m};
+ for(const id in vals){selCol(id,vals[id],false);$('#'+id).scrollTo({top:vals[id]*36,behavior:smooth?'smooth':'auto'})}}
+function wheelMin(){let h=TS.h+1;if(h===12)h=0;return (h+(TS.a?12:0))*60+TS.m*5}
+function tsMode(m){TS.mode=m;$('#tsSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('#tsDesc').textContent=m==='arrive'?'약속 시각을 넣으면 언제 나가면 되는지 알려 드려요.':'정한 시각에 출발하는 경로를 안내합니다.';
+ $('#tsSlack').style.display=m==='arrive'?'block':'none'}
+$('#tsSeg').onclick=e=>{const b=e.target.closest('button');if(b){tsMode(b.dataset.m);setWheel(b.dataset.m==='arrive'?S.appt:Math.ceil(now()/5)*5,true)}};
+$('#slackCs').innerHTML=SLACKS.map(s=>`<button data-v="${s[1]}">${s[0]} ${s[1]}분</button>`).join('');
+$('#slackCs').onclick=e=>{const b=e.target.closest('button');if(b){TS.slack=+b.dataset.v;markSlack()}};
+function markSlack(){$('#slackCs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===TS.slack))}
+function openTS(mode){$('#dim').classList.add('on');$('#timeSheet').classList.add('on');tsMode(mode||(S.mode==='arrive'?'arrive':'depart'));TS.slack=S.slack;markSlack();
+ requestAnimationFrame(()=>setWheel(TS.mode==='arrive'?S.appt:(S.departAt??Math.ceil(now()/5)*5),false))}
+function closeTS(){$('#dim').classList.remove('on');$('#timeSheet').classList.remove('on')}
+$('#tsX').onclick=closeTS;$('#dim').onclick=closeTS;
+$('#tsNow').onclick=()=>{S.mode='depart';S.departAt=null;closeTS();reloadList()};
+$('#tsOk').onclick=()=>{const m=wheelMin();if(TS.mode==='arrive'){S.mode='arrive';S.appt=m;S.slack=TS.slack;S.fired={};S.prevRec=null}else{S.mode='depart';S.departAt=m}closeTS();reloadList()};
+function reloadList(){const L=$('#loading');L.classList.add('on');$('#listBody').scrollTop=0;setTimeout(()=>{L.classList.remove('on');renderList()},550)}
+
+// ---------- banner / toast ----------
+let bTm;function banner(title,body,act,fn){const b=$('#banner');b.innerHTML=`<div class="ai"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg></div><div class="bt"><div class="h">${title}<small>지금</small></div><div>${body}</div>${act?`<span class="act">${act}</span>`:''}</div>`;
+ b.classList.add('on');b.onclick=()=>{b.classList.remove('on');fn&&fn()};clearTimeout(bTm);bTm=setTimeout(()=>b.classList.remove('on'),act?9000:6000)}
+let tTm;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tTm);tTm=setTimeout(()=>e.classList.remove('on'),2200)}
+
+// ---------- situations ----------
+function setSit(x){
+ const before=plan(ROUTES.find(r=>r.id===S.sel));
+ S.d2=x==='d2'?8:0;S.s5=x==='s5';
+ $('#sitRow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.x===x));
+ const r=ROUTES.find(r=>r.id===S.sel),after=plan(r);
+ if(S.mode==='arrive'&&S.watch){
+  if(!after){const alt=ranked()[0];banner('약속 탑승권 · 운행 변경',`5호선 운행 중단으로 <b>${r.title}</b> 경로를 탈 수 없어요. <b>${alt.r.title}</b>로 <b>${ko(alt.p.dep).full}</b>에 출발하면 ${ko(alt.p.arr).full} 도착이에요.`,'경로 바꾸기',()=>{S.sel=alt.r.id;go('detail')})}
+  else if(before&&after.dep!==before.dep){const d=before.dep-after.dep;banner('약속 탑승권 · 출발 시각 변경',`2호선 서행으로 출발 시각이 <b>${ko(after.dep).full}</b>로 <b>${Math.abs(d)}분 ${d>0?'당겨졌어요':'늦춰졌어요'}</b>. 탈 차는 ${ko(after.board).full} ${LINE[r.line].n}이에요.`,'',()=>go('detail'))}
+  else if(before&&x==='normal'&&!before===false){}
+ }
+ S.prevRec=after?after.dep:null;
+ refresh(true);if(S.screen==='detail')drawRoute();
+}
+$('#sitRow').onclick=e=>{const b=e.target.closest('button');if(b)setSit(b.dataset.x)};
+
+// ---------- clock ----------
+$('#spdRow').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='plus5'){S.clock+=300;refresh(true);return}S.speed=+b.dataset.s;$('#spdRow').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));$('#pSpd').textContent=S.speed?S.speed+'배':'정지'};
+let last=performance.now();
+setInterval(()=>{const t=performance.now(),dt=(t-last)/1000;last=t;if(S.speed)S.clock+=dt*S.speed;refresh(false)},250);
+let lastSec=-1;
+function refresh(force){
+ const sec=Math.floor(S.clock);const mins=Math.floor(S.clock/60);
+ $('#sbT').textContent=((Math.floor(mins/60)%12)||12)+':'+pad(mins%60);
+ $('#pClk').textContent=hm(Math.floor(S.clock/60))+':'+pad(sec%60);
+ if(force||sec!==lastSec){lastSec=sec;
+  if(S.screen==='list'&&!$('#loading').classList.contains('on'))renderList();
+  if(S.screen==='detail')renderDetail();
+  kv();checkAlarm()}
+}
+function checkAlarm(){if(S.mode!=='arrive'||!S.alarm)return;const r=ROUTES.find(x=>x.id===S.sel),p=plan(r);if(!p)return;
+ const key=r.id+p.dep;if(now()>=p.dep-15&&now()<p.dep&&!S.fired[key]){S.fired[key]=1;banner('약속 탑승권 · 출발 15분 전',`<b>${ko(p.dep).full}</b>에 나가면 ${ko(p.arr).full} 도착 (약속 ${S.appt-p.arr}분 전). 탈 차는 <b>${ko(p.board).full}</b> ${r.stop} ${LINE[r.line].n}이에요.`,'',()=>go('detail'))}}
+function kv(){const ps=plans();$('#kv').innerHTML=ps.map(({r,p})=>`<span>${r.title}</span><span>${p?`권장 ${hm(p.dep)} · 마감 ${p.dead!==null?hm(p.dead):'-'} · 도착 ${hm(p.arr)}`:'운행 중단'}</span>`).join('')+`<span>여유</span><span>${S.slack}분 · 약속 ${hm(S.appt)}</span>`}
+
+// ---------- step demo ----------
+const STEPS=[
+ ['지도 앱을 열고 <b>길찾기</b>를 눌러요.',()=>{go('home',{instant:true})}],
+ ['도착지로 <b>경복궁 광화문</b>을 고릅니다.',()=>{go('input')}],
+ ['기존 화면은 <b>“지금 출발하면 몇 분”</b>만 알려 줘요. 언제 나가야 하는지는 직접 계산해야 하죠.',()=>{toList()}],
+ ['<b>시간 설정</b>에서 약속 시각 <b>오후 2:00</b>와 <b>처음 가는 곳(15분)</b>을 고릅니다.',()=>{if(S.screen!=='list')toList();setTimeout(()=>{openTS('arrive');TS.slack=15;markSlack();setTimeout(()=>setWheel(840,true),350)},S.screen==='list'?200:800)}],
+ ['결과가 <b>권장 출발 시각</b> 중심으로 바뀝니다. 가장 큰 숫자가 “나갈 시각”이고, 옆에 <b>늦어도</b> 시각이 있어요.',()=>{S.mode='arrive';S.appt=840;S.slack=15;closeTS();if(S.screen!=='list')go('list');reloadList()}],
+ ['경로를 누르면 <b>탑승권</b>: 나갈 시각, 탈 차, 그리고 <b>근거</b>와 “한 대 놓쳐도”까지 한 화면에.',()=>{S.mode='arrive';S.sel=ranked()[0].r.id;S.why=true;go('detail');setTimeout(()=>$('#dSheet').classList.add('up'),400)}],
+ ['출발 <b>15분 전</b>이 되면 알림이 와요.',()=>{if(S.screen!=='detail'){S.mode='arrive';go('detail')}S.why=false;$('#dSheet').classList.remove('up');const p=plan(ROUTES.find(r=>r.id===S.sel));S.clock=(p.dep-15)*60;S.fired={};refresh(true)}],
+ ['<b>2호선이 서행</b>하면 출발 시각을 다시 계산해 <b>먼저</b> 알려 줘요.',()=>{setSit('d2')}],
+ ['<b>5호선이 운행 중단</b>되면 다른 경로와 새 출발 시각을 제안해요.',()=>{if(S.sel!=='R1'){S.sel='R1'}setSit('normal');setTimeout(()=>setSit('s5'),300)}],
+ ['제안을 누르면 바뀐 경로의 <b>새 탑승권</b>으로 바로 이어져요. 한눈에 · 한 탭에 · 한발 먼저.',()=>{$('#banner').classList.remove('on');const a=ranked()[0];if(a){S.sel=a.r.id;go('detail')}}]
+];
+let step=-1,auto=null;
+function runStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0]);STEPS[step][1]()}
+function resetAll(){const sub=S.sub;S=S0();S.sub=sub;$('#sitRow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.x==='normal'));$('#spdRow').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x.dataset.s==='0'));$('#pSpd').textContent='정지';$('#toPh').textContent='도착지 입력';$('#toPh').classList.add('ph');closeTS();$('#banner').classList.remove('on');go('home',{instant:true});step=-1;$('#cap').innerHTML='→ 키나 ›를 누르면 한 단계씩 진행돼요.';showSub('')}
+function prevStep(){const tgt=step-1;resetAll();for(let i=0;i<=tgt;i++){STEPS[i][1]()}if(tgt>=0){step=tgt;$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0])}}
+$('#nx').onclick=()=>{stopAuto();runStep(step+1)};$('#pv').onclick=()=>{stopAuto();prevStep()};
+$('#pl').onclick=()=>{if(auto){stopAuto();return}resetAll();$('#pl').textContent='■ 멈추기';let i=0;const nxt=()=>{runStep(i);i++;if(i<STEPS.length)auto=setTimeout(nxt,i===4?5200:4600);else stopAuto()};nxt()};
+function stopAuto(){clearTimeout(auto);auto=null;$('#pl').textContent='▶ 자동 시연'}
+$('#reset').onclick=()=>{stopAuto();resetAll()};
+$('#subBtn').onclick=()=>{S.sub=!S.sub;$('#subBtn').textContent=S.sub?'화면 아래 자막 끄기':'화면 아래 자막 켜기';showSub(step>=0?STEPS[step][0]:'')};
+function showSub(t){const e=$('#sub');e.innerHTML=t;e.classList.toggle('on',S.sub&&!!t)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stopAuto();runStep(step+1)}else if(e.key==='ArrowLeft'){stopAuto();prevStep()}else if(e.key==='p'||e.key==='P'){$('#panel').classList.toggle('hide');fit()}});
+$('#locBtn').onclick=()=>drawHome();
+
+// ---------- fit ----------
+function fit(){const w=$('#phoneWrap');const pw=$('#panel').classList.contains('hide')?0:358;const s=Math.min(1.25,(innerHeight-60)/868,(innerWidth-pw-60)/414);w.style.transform=`scale(${s})`;w.style.setProperty('--s',s);w.style.margin=`${(844*s-844)/2}px ${(390*s-390)/2}px`}
+addEventListener('resize',fit);fit();kv();
+</script>
+</body>
+</html>
