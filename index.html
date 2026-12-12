@@ -103,6 +103,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .rec .d{font-size:12.5px;color:var(--g)}
 .rec .x{color:#b0b4ba}
 .rec.hot{background:#f7faff}
+.fin{border:0;outline:0;font:inherit;font-size:15.5px;background:transparent;color:var(--ink);width:100%}
+.fin::placeholder{color:var(--g2)}
+.fin.act{color:var(--blue)}
+.rec .sub2{color:#8b9099;font-size:12.5px;margin-left:4px}
+.sec{font-size:12.5px;font-weight:700;color:var(--g);padding:12px 16px 4px}
+.calls{font-size:11.5px;color:var(--g);margin-top:6px}
 .more{text-align:center;font-size:13.5px;color:var(--g);padding:14px;background:#f7f8f9}
 .loading{display:none;position:absolute;inset:0;background:#fff;z-index:4;align-items:center;justify-content:center}
 .loading.on{display:flex}
@@ -306,20 +312,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <section class="scr" id="s-input" style="background:#fff">
    <div class="dHead" style="position:relative;top:50px">
     <div class="io"><div class="sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></div>
-     <div class="rows"><div class="row"><span class="dot"></span><span class="t">내 위치: 홍대입구역 2호선</span></div><div class="row"><span class="dot r"></span><span class="t ph" id="toPh">도착지 입력</span></div></div>
+     <div class="rows"><div class="row"><span class="dot"></span><input class="t fin" id="inFrom" autocomplete="off" placeholder="출발지 입력"></div><div class="row"><span class="dot r"></span><input class="t fin" id="inTo" autocomplete="off" placeholder="도착지 입력"></div></div>
      <div class="side"><button data-go="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
     <div class="modes"><button class="on" style="min-width:56px;padding:0 14px">${BUS}</button><button>${CAR}</button><button>${WALK}</button><button>${BIKE}</button></div>
    </div>
    <div style="position:absolute;top:212px;left:0;right:0;bottom:0;overflow-y:auto">
     <div class="quick"><span class="q"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg></i>집</span><span class="q"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><path d="M4 8h16v12H4zM9 8V5h6v3"/></svg></i>회사</span><span style="color:#aaa">›</span><span class="sv">☆ 저장</span></div>
-    <div class="rec hot" id="pickDest"><span class="pin">${PIN}</span><span class="n"><b>경복궁 광화문</b> <span style="color:#8b9099;font-size:13px">· 서울 종로구 사직로 161</span></span><span class="d">10.29.</span><span class="x">✕</span></div>
-    <div class="rec"><span class="pin">${PIN}</span><span class="n">홍익대학교 정문</span><span class="d">10.27.</span><span class="x">✕</span></div>
-    <div class="rec"><span class="pin">${PIN}</span><span class="n">연남동 카페거리</span><span class="d">10.25.</span><span class="x">✕</span></div>
-    <div class="rec"><span class="pin">${PIN}</span><span class="n">합정역 2호선</span><span class="d">10.24.</span><span class="x">✕</span></div>
-    <div class="more">최근 장소 더보기 ›</div>
-    <div class="rec"><span class="pin">${BUSS}</span><span class="n">홍대입구역 2호선 → <b>광화문역</b></span><span class="d">10.22.</span><span class="x">✕</span></div>
-    <div class="rec"><span class="pin">${BUSS}</span><span class="n">홍대입구역 2호선 → <b>시청역</b></span><span class="d">10.20.</span><span class="x">✕</span></div>
-    <div class="rec"><span class="pin">${BUSS}</span><span class="n">서울 마포구 양화로 → <b>경복궁역</b></span><span class="d">10.18.</span><span class="x">✕</span></div>
+    <div id="srch"></div>
+    <div id="recents"></div>
    </div>
   </section>
 
@@ -327,7 +327,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <section class="scr" id="s-list" style="background:#fff">
    <div class="dHead">
     <div class="io compact"><div class="sw"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></div>
-     <div class="rows"><div class="row"><span class="dot"></span><span class="t">홍대입구역 2호선</span></div><div class="row"><span class="dot r"></span><span class="t">경복궁 광화문</span></div></div>
+     <div class="rows"><div class="row"><span class="dot"></span><span class="t" id="lFrom">홍대입구역 2호선</span></div><div class="row"><span class="dot r"></span><span class="t" id="lTo">경복궁 광화문</span></div></div>
      <div class="side"><button data-go="input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span style="font-size:18px;line-height:1">⋮</span></div></div>
     <div class="modes"><button class="on" id="modeDur">${BUS}<span class="num">28분</span></button><button>${CAR}</button><button>${WALK}</button><button>${BIKE}</button></div>
     <div class="sub" id="subTabs"><button class="on">전체</button><button>버스 <b>1</b></button><button>지하철 <b>2</b></button><button>버스+지하철 <b>0</b></button></div>
@@ -372,7 +372,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    <div class="cap" id="cap">→ 키나 ›를 누르면 한 단계씩 진행돼요.</div>
    <div class="row" style="margin-top:8px"><button id="subBtn">화면 아래 자막 켜기</button><button id="reset">처음으로</button></div>
   </div>
-  <div class="blk"><div class="lb">지금 계산값 (약속 토 14:00)</div><div class="kv num" id="kv"></div></div>
+  <div class="blk"><div class="lb">지금 계산값</div><div class="kv num" id="kv"></div><div class="calls" id="callsKv"></div></div>
   <div class="foot">UX디자인 6조 「약속 탑승권」 · 수업용 컨셉 프로토타입<br>지도: 네이버 지도 API · 경로·도착 데이터는 시연용 가상값</div>
  </aside>
 </div>
@@ -391,9 +391,9 @@ const BUSI=BUS.replace('width="20" height="20" viewBox="0 0 24 24" fill="current
 document.querySelectorAll('.scr').forEach(s=>{s.innerHTML=s.innerHTML.replace(/\$\{(BUS|CAR|WALK|BIKE|PIN|BUSS)\}/g,(m,k)=>({BUS,CAR,WALK,BIKE,PIN,BUSS})[k])});
 
 // ---------- data (시연용 가상값) ----------
-const LINE={'2':{c:'var(--l2)',hex:'#00A84D',n:'2호선'},'3':{c:'var(--l3)',hex:'#EF7C1C',n:'3호선'},'5':{c:'var(--l5)',hex:'#996CAC',n:'5호선'},'273':{c:'var(--bus)',hex:'#2a5dd8',n:'273'}};
+const LINE={'2':{c:'var(--l2)',hex:'#00A84D',n:'2호선'},'3':{c:'var(--l3)',hex:'#EF7C1C',n:'3호선'},'5':{c:'var(--l5)',hex:'#996CAC',n:'5호선'},'273':{c:'var(--bus)',hex:'#2a5dd8',n:'273',bus:1,lab:'간선'}};
 const P={HD:[37.5572,126.9245],SC:[37.5552,126.9369],ED:[37.5567,126.9460],AH:[37.5572,126.9558],CJ:[37.5600,126.9637],SDM:[37.5658,126.9666],GHM:[37.5710,126.9768],CH:[37.5636,126.9757],EJI:[37.5660,126.9826],EJ3:[37.5663,126.9927],JR3:[37.5715,126.9918],AG:[37.5765,126.9854],GBG:[37.5759,126.9735],DEST:[37.5759,126.9769],SCR:[37.5598,126.9370],GHB:[37.5717,126.9763],HDB:[37.5568,126.9238]};
-const ROUTES=[
+const FIXED=[
  {id:'R1',title:'2호선 → 5호선',fare:1550,access:1,line:'2',stop:'홍대입구역',dir:'시청 방면',door:'3-2 문',times:[780,784,788,792,796,800,805,809,812,816,820],
   legs:[{k:'walk',m:1,lb:'승강장까지 도보'},{k:'ride',ln:'2',m:10,from:'홍대입구',to:'충정로'},{k:'xfer',m:5,lb:'충정로 환승 (도보 4분·대기 1분)'},{k:'ride',ln:'5',m:5,from:'충정로',to:'광화문',dir:'마천 방면'},{k:'walk',m:8,lb:'2번 출구 → 광화문 정문 도보'}],
   path:[['2',[P.HD,P.SC,P.ED,P.AH,P.CJ]],['5',[P.CJ,P.SDM,P.GHM]],['w',[P.GHM,P.DEST]]]},
@@ -404,10 +404,11 @@ const ROUTES=[
   legs:[{k:'walk',m:2,lb:'정류장까지 도보'},{k:'ride',ln:'273',m:30,from:'홍대입구역',to:'광화문역'},{k:'walk',m:8,lb:'정류장 → 광화문 정문 도보'}],
   path:[['273',[P.HDB,P.SCR,P.ED,P.SDM,P.GHB]],['w',[P.GHB,P.DEST]]]}
 ];
+let ROUTES=FIXED;
 const SLACKS=[['친구 약속',5],['수업',10],['처음 가는 곳',15],['면접·시험',30]];
 
 // ---------- state ----------
-const S0=()=>({clock:770*60,speed:0,screen:'home',mode:'depart',departAt:null,appt:840,slack:15,d2:0,s5:false,sel:'R1',why:false,alarm:true,watch:true,fired:{},prevRec:null,sub:false});
+const S0=()=>({clock:770*60,speed:0,screen:'home',mode:'depart',departAt:null,appt:840,slack:15,d2:0,s5:false,sel:'R1',why:false,from:null,to:null,alarm:true,watch:true,fired:{},prevRec:null,sub:false});
 let S=S0();
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -449,7 +450,7 @@ function ranked(){const ps=plans().filter(x=>x.p);ps.sort((a,b)=>b.p.dep-a.p.dep
 function bar(r,extra){
  const rd=r.legs.reduce((s,l)=>s+l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0),0);
  return '<div class="rbar">'+r.legs.map(l=>{const m=l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0);const w=Math.max(8,m/rd*100);
-  if(l.k==='ride'){const L=LINE[l.ln];return `<div class="sg num" style="width:${w}%;background:${L.c};padding-left:16px"><span class="bd" style="background:${L.c}">${l.ln==='273'?BUSI:SUBI}</span>${m}분</div>`}
+  if(l.k==='ride'){const L=LINE[l.ln];return `<div class="sg num" style="width:${w}%;background:${L.c};padding-left:16px"><span class="bd" style="background:${L.c}">${L.bus?BUSI:SUBI}</span>${m}분</div>`}
   return `<div class="sg w num" style="width:${w}%">${m}분</div>`}).join('')+'</div>';
 }
 function legRows(r,p){
@@ -458,8 +459,8 @@ function legRows(r,p){
   let rt='';
   if(i===0){const nxt=r.times.filter(v=>v>=now()+0.01).slice(0,2);rt=nxt.map((v,j)=>`<div class="rt"><em class="num">${Math.max(0,Math.round(v-now()))}분</em>${j===0?'이번':'다음'} 차<span class="dir">${r.dir}</span></div>`).join('')}
   else rt=`<div class="rt" style="color:var(--g)">${l.dir||''}</div>`;
-  return `<div class="leg"><div class="ln" style="color:${L.c}">${l.ln==='273'?'■ 간선':'■ '+L.n}</div><div class="lst"><b>${l.from}${l.ln==='273'?'':'역'}</b>${i===0&&p?'':''}${rt}</div>${i===0?'<div class="tbs"><span>실시간</span><span>시간표</span></div>':''}</div>`}).join('')
-  +`<div class="leg"><div class="ln" style="color:#888">○ 하차</div><div class="lst">${rides[rides.length-1].to}${rides[rides.length-1].ln==='273'?'':'역'}</div></div></div>`;
+  return `<div class="leg"><div class="ln" style="color:${L.c}">${L.bus?'■ '+(L.lab||'버스'):'■ '+L.n}</div><div class="lst"><b>${l.from}${L.bus||/역$/.test(l.from)?'':'역'}</b>${L.bus?' <span style="color:'+L.c+';font-weight:700">'+L.n+'</span>':''}${i===0&&p?'':''}${rt}</div>${i===0?'<div class="tbs"><span>실시간</span><span>시간표</span></div>':''}</div>`}).join('')
+  +`<div class="leg"><div class="ln" style="color:#888">○ 하차</div><div class="lst">${rides[rides.length-1].to}${LINE[rides[rides.length-1].ln].bus||/역$/.test(rides[rides.length-1].to)?'':'역'}</div></div></div>`;
 }
 
 // ---------- render: list ----------
@@ -478,7 +479,7 @@ function renderList(){
     <div class="top">권장 출발 ${i===0?'<span class="badge">추천</span>':''}<span class="st ${st.c} num">${st.t}</span></div>
     <div class="main"><div class="rec num"><small>${k.ap}</small>${k.t}</div><div class="late">늦어도<b class="num">${p.dead!==null?ko(p.dead).full:'-'}</b></div></div>
     <div class="res num">${ko(p.arr).full} 도착 · <b>약속 ${early}분 전</b> <span style="color:var(--g)">· ${r.title} · ${p.total}분</span></div>
-    <div class="catch num"><span><span class="g">탈 차</span> <b>${ko(p.board).full}</b> ${LINE[r.line].n}${r.line==='273'?'번':''}</span>${p.xferAt?`<span><span class="g">환승</span> <b>${ko(p.xferAt).full}</b> ${LINE[p.ln2.ln].n}</span>`:''}</div>
+    <div class="catch num"><span><span class="g">탈 차</span> <b>${ko(p.board).full}</b> ${LINE[r.line].n}${LINE[r.line].bus?'번':''}</span>${p.xferAt?`<span><span class="g">환승</span> <b>${ko(p.xferAt).full}</b> ${LINE[p.ln2.ln].n}</span>`:''}</div>
     ${bar(r)}${legRows(r,p)}
     <button class="goBtn" data-r="${r.id}">${BUSS} 출발 계획 보기</button></div>`});
   ROUTES.filter(r=>!avail(r)).forEach(r=>{h+=`<div class="card" style="opacity:.55;cursor:default"><div class="tag" style="color:var(--bad)">운행 중단</div><div style="font-size:16px;font-weight:700;margin-top:4px">${r.title}</div><div style="font-size:13.5px;color:var(--g);margin-top:4px">5호선 운행 중단으로 지금은 이용할 수 없어요.</div></div>`});
@@ -486,7 +487,7 @@ function renderList(){
   const ps=ROUTES.map(r=>departPlan(r)).filter(Boolean).sort((a,b)=>a.arr-b.arr);
   const shortest=Math.min(...ps.map(p=>p.total));
   ps.forEach((p,i)=>{const r=p.r;
-   h+=`<div class="card" data-r="${r.id}"><div class="tag">${i===0?'최적':p.total===shortest?'최소시간':r.line==='273'?'버스':'최소환승'}</div>
+   h+=`<div class="card" data-r="${r.id}"><div class="tag">${i===0?'최적':p.total===shortest?'최소시간':LINE[r.line].bus?'버스':'최소환승'}</div>
    <div class="dur num">${Math.round(p.total)}<small>분</small></div>
    <div class="range num">${ko(p.dep).full} - ${ko(p.arr).full}<span class="bar"></span>${r.fare.toLocaleString()}원</div>
    ${bar(r)}${legRows(r,null)}<button class="goBtn" data-r="${r.id}">${BUSS} 바로 안내시작</button></div>`});
@@ -499,7 +500,7 @@ function renderList(){
 // ---------- render: detail ----------
 function renderDetail(){
  const r=ROUTES.find(x=>x.id===S.sel);const p=plan(r);
- $('#dTitle').innerHTML=`<span style="color:${LINE[r.line].c};font-weight:800">●</span> ${r.title} · 경복궁 광화문`;
+ $('#dTitle').innerHTML=`<span style="color:${LINE[r.line].c};font-weight:800">●</span> ${r.title} · ${S.to.name}`;
  if(!p){$('#dSheet').innerHTML='<div class="grab"></div><div style="padding:20px;font-size:15px">이 경로는 지금 이용할 수 없어요.</div>';return}
  const st=status(p),k=ko(p.dep);
  const early=S.appt-p.arr;
@@ -510,7 +511,7 @@ function renderDetail(){
  r.legs.forEach((l,i)=>{const m=l.m+(l.k==='ride'&&l.ln==='2'?S.d2:0);
   if(l.k==='walk')lines.push([l.lb,m+'분']);
   else if(l.k==='xfer')lines.push([l.lb,m+'분']);
-  else lines.push([`${LINE[l.ln].n}${l.ln==='273'?'번':''} 승차 (${l.from} → ${l.to})${l.ln==='2'&&S.d2?' · 서행 +'+S.d2+'분':''}`,m+'분'])});
+  else lines.push([`${LINE[l.ln].n}${LINE[l.ln].bus?'번':''} 승차 (${l.from} → ${l.to})${l.ln==='2'&&S.d2?' · 서행 +'+S.d2+'분':''}`,m+'분'])});
  const missOk=p.miss!==null&&p.miss<=S.appt;
  $('#dSheet').innerHTML=`<div class="grab" id="dGrab"></div>
  <div class="pass">
@@ -531,7 +532,7 @@ function renderDetail(){
  <div class="why ${S.why?'on':''}">
   ${lines.map(l=>`<div class="wl"><span>${l[0]}</span><b class="num">${l[1]}</b></div>`).join('')}
   <div class="wl sum"><span>도착</span><span class="num">${ko(p.arr).full}</span></div>
-  <div class="wl"><span>반영한 여유 (${SLACKS.find(s=>s[1]===S.slack)?.[0]||'직접'})</span><b class="num">${S.slack}분</b></div>
+  ${r.est?'<div class="wl" style="color:var(--g);font-size:12.5px"><span>탈 차 시각은 배차 간격으로 추정했어요</span><b></b></div>':''}<div class="wl"><span>반영한 여유 (${SLACKS.find(s=>s[1]===S.slack)?.[0]||'직접'})</span><b class="num">${S.slack}분</b></div>
   <div class="miss num">${p.miss!==null?(missOk?`한 대 놓쳐도 <b>${ko(p.miss).full} 도착</b> · 괜찮아요`:`<b style="color:var(--bad)">이 차는 꼭 타세요</b> · 다음 차면 ${ko(p.miss).full} 도착`):''}</div>
  </div>
  <div class="tgl"><div>출발 알림<small>권장 출발 15분 전에 알려요</small></div><span class="sw2 ${S.alarm?'on':''}" id="swA"></span></div>
@@ -554,7 +555,7 @@ function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id
   pts.forEach(p=>b.extend(ll(p)))});
  r.path.forEach(([k,pts],i)=>{if(i>0&&k!=='w')mk(pts[0],'<div class="mkt" style="border-color:'+LINE[k].hex+'"></div>',new naver.maps.Point(7,7))});
  mk(r.path[0][1][0],'<div class="mks">출발</div>',new naver.maps.Point(22,30));
- mk(P.DEST,'<div class="mkd">도착</div>',new naver.maps.Point(22,30));
+ mk(r.destPt||P.DEST,'<div class="mkd">도착</div>',new naver.maps.Point(22,30));
  mapH(330);MAP.fitBounds(b,{top:100,right:60,bottom:50,left:60});
 }
 function initMap(){
@@ -568,7 +569,7 @@ function fallback(){$('#mapFb').style.display='block';$('#mapFb').innerHTML=`<sv
  <path d="M-20 330 L420 290" stroke="#00A84D" stroke-width="4" opacity=".8"/>
  <circle cx="150" cy="315" r="10" fill="#0B6BFF" stroke="#fff" stroke-width="3"/></svg>`}
 window.navermap_authFailure=function(){console.warn('네이버 지도 인증 실패: 콘솔의 Web 서비스 URL에 지금 주소가 등록됐는지 확인하세요.');fallback()};
-(function(){const s=document.createElement('script');s.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=r938covf1i';s.onload=()=>{if(window.naver&&naver.maps)initMap();else fallback()};s.onerror=fallback;document.head.appendChild(s);setTimeout(()=>{if(!MAP)fallback()},6000)})();
+(function(){const s=document.createElement('script');s.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=r938covf1i&submodules=geocoder';s.onload=()=>{if(window.naver&&naver.maps)initMap();else fallback()};s.onerror=fallback;document.head.appendChild(s);setTimeout(()=>{if(!MAP)fallback()},6000)})();
 
 // ---------- navigation ----------
 function go(scr,opt={}){
@@ -578,6 +579,7 @@ function go(scr,opt={}){
  const order={home:0,input:1,list:2,detail:3};
  if(!opt.instant&&prev!==scr)el.classList.add(order[scr]>order[prev]?(scr==='input'?'in-f':'in-r'):'in-f');
  if(scr==='home')drawHome();
+ if(scr==='input'){FIELD='to';}
  if(scr==='list')renderList();
  if(scr==='detail'){renderDetail();drawRoute();$('#dSheet').classList.remove('up');$('#dSheet').scrollTop=0}
 }
@@ -585,8 +587,7 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
  const c=e.target.closest('#listBody [data-r]');if(c){const r=ROUTES.find(x=>x.id===c.dataset.r);if(!avail(r))return;S.sel=r.id;S.why=false;if(S.mode==='arrive')go('detail');else toast('도착 시각을 정하면 출발 계획을 보여 줘요');return}
 });
-$('#pickDest').onclick=()=>toList();
-function toList(cb){$('#toPh').textContent='경복궁 광화문';$('#toPh').classList.remove('ph');go('list');const L=$('#loading');L.classList.add('on');setTimeout(()=>{L.classList.remove('on');cb&&cb()},700)}
+function toList(cb){setPlace('to',PRESETS[1],true);setPlace('from',PRESETS[0],true);ROUTES=FIXED;syncNames();go('list');const L=$('#loading');L.classList.add('on');setTimeout(()=>{L.classList.remove('on');cb&&cb()},700)}
 $('#whenBtn').onclick=()=>openTS();
 $('#dSheet').addEventListener('click',e=>{
  if(e.target.closest('#whyBtn')){S.why=!S.why;renderDetail();if(S.why)$('#dSheet').classList.add('up')}
@@ -630,8 +631,104 @@ $('#tsNow').onclick=()=>{S.mode='depart';S.departAt=null;closeTS();reloadList()}
 $('#tsOk').onclick=()=>{const m=wheelMin();if(TS.mode==='arrive'){S.mode='arrive';S.appt=m;S.slack=TS.slack;S.fired={};S.prevRec=null}else{S.mode='depart';S.departAt=m}closeTS();reloadList()};
 function reloadList(){const L=$('#loading');L.classList.add('on');$('#listBody').scrollTop=0;setTimeout(()=>{L.classList.remove('on');renderList()},550)}
 
+// ---------- 실제 길찾기 (ODsay 대중교통 + 네이버 주소 검색) ----------
+const ODSAY_KEY='f57OY+YZoi69mrxGhhsenFLCziW3771beFQfxbtQyIc';
+const ODSAY='https://api.odsay.com/v1/api/';
+const PRESETS=[
+ {name:'홍대입구역 2호선',sub:'서울 마포구 양화로 160',lat:37.5572,lng:126.9245},
+ {name:'경복궁 광화문',sub:'서울 종로구 사직로 161',lat:37.5759,lng:126.9769},
+ {name:'홍익대학교 정문',sub:'서울 마포구 와우산로 94',lat:37.5509,lng:126.9229},
+ {name:'강남역 2호선',sub:'서울 강남구 강남대로 396',lat:37.4979,lng:127.0276},
+ {name:'서울역',sub:'서울 용산구 한강대로 405',lat:37.5547,lng:126.9707},
+ {name:'성수역 2호선',sub:'서울 성동구 아차산로 100',lat:37.5446,lng:127.0557},
+ {name:'잠실역 2호선',sub:'서울 송파구 올림픽로 265',lat:37.5133,lng:127.1001},
+ {name:'여의도역',sub:'서울 영등포구 여의나루로 40',lat:37.5216,lng:126.9243},
+ {name:'신촌역 2호선',sub:'서울 서대문구 신촌로 90',lat:37.5552,lng:126.9369},
+ {name:'혜화역 4호선',sub:'서울 종로구 대학로 120',lat:37.5822,lng:127.0019}];
+let FIELD='to';
+const today=()=>new Date().toISOString().slice(0,10);
+function calls(){try{const o=JSON.parse(localStorage.getItem('odsay_calls')||'{}');return o.d===today()?o.n:0}catch(e){return 0}}
+function addCall(){try{localStorage.setItem('odsay_calls',JSON.stringify({d:today(),n:calls()+1}))}catch(e){};kvCalls()}
+function kvCalls(){const e=document.getElementById('callsKv');if(e)e.textContent=`실제 길찾기 오늘 ${calls()}/30회 사용`}
+function cacheGet(k){try{return JSON.parse(localStorage.getItem('odsay_c_'+k))}catch(e){return null}}
+function cacheSet(k,v){try{localStorage.setItem('odsay_c_'+k,JSON.stringify(v))}catch(e){}}
+async function odsay(api,params){
+ const q=new URLSearchParams(params);const url=ODSAY+api+'?'+q.toString()+'&apiKey='+encodeURIComponent(ODSAY_KEY);
+ if(calls()>=30)throw new Error('오늘 실제 길찾기 횟수(30회)를 다 썼어요');
+ addCall();const res=await fetch(url);const j=await res.json();
+ if(j.error){const e=Array.isArray(j.error)?j.error[0]:j.error;throw new Error(e.message||e.msg||'길찾기 오류')}
+ return j.result;
+}
+function setPlace(f,pl,silent){S[f]=pl;const el=document.getElementById(f==='to'?'inTo':'inFrom');if(el)el.value=pl.name;if(!silent)syncNames()}
+function syncNames(){if(!S.from)S.from=PRESETS[0];if(!S.to)S.to=PRESETS[1];$('#lFrom').textContent=S.from.name;$('#lTo').textContent=S.to.name}
+function isFixed(){return S.from&&S.to&&S.from.name===PRESETS[0].name&&S.to.name===PRESETS[1].name}
+function placeRow(pl,i,src){return `<div class="rec" data-pl="${src}:${i}"><span class="pin">${PIN}</span><span class="n"><b>${pl.name}</b><span class="sub2">${pl.sub||''}</span></span>${src==='p'?'<span class="x">✕</span>':''}</div>`}
+let RESULTS=[];
+function renderRecents(){$('#recents').innerHTML=`<div class="sec">자주 가는 곳</div>`+PRESETS.map((p,i)=>placeRow(p,i,'p')).join('')+`<div class="more">이름이나 주소를 입력하고 Enter를 누르면 검색돼요</div>`}
+function renderResults(list,msg){RESULTS=list;$('#srch').innerHTML=list.length?`<div class="sec">검색 결과</div>`+list.map((p,i)=>placeRow(p,i,'r')).join(''):(msg?`<div class="sec">${msg}</div>`:'')}
+function geocode(q){return new Promise(ok=>{try{naver.maps.Service.geocode({query:q},(st,r)=>{if(st!==naver.maps.Service.Status.OK)return ok([]);ok((r.v2.addresses||[]).slice(0,5).map(a=>({name:a.roadAddress||a.jibunAddress,sub:a.jibunAddress||'',lat:+a.y,lng:+a.x})))})}catch(e){ok([])}})}
+async function searchPlace(q){
+ q=q.trim();if(!q)return;
+ const pre=PRESETS.filter(p=>p.name.includes(q)||q.includes(p.name.replace(/ \d호선$/,'')));
+ renderResults(pre,'찾는 중…');
+ let geo=await geocode(q);
+ let st=[];
+ if(!geo.length&&!pre.length){try{const r=await odsay('searchStation',{lang:0,stationName:q.replace(/역$/,'')});st=(r.station||[]).slice(0,6).map(x=>({name:x.stationName+(x.stationClass===2?'역':' 정류장'),sub:(x.laneName||'')+(x.arsID?' · '+x.arsID:''),lat:+x.y,lng:+x.x}))}catch(e){toast(e.message)}}
+ const all=[...pre,...geo,...st];renderResults(all,all.length?'':'검색 결과가 없어요. 다른 이름이나 주소로 찾아 주세요.');
+}
+const SUBC={1:'#0052A4',2:'#00A84D',3:'#EF7C1C',4:'#00A5DE',5:'#996CAC',6:'#CD7C2F',7:'#747F00',8:'#E6186C',9:'#BDB092',100:'#F5A200',101:'#0090D2',104:'#77C4A3',109:'#D4003B',116:'#F5A200'};
+const BUSC={11:['간선','#3D5BAB'],12:['지선','#5BB025'],13:['순환','#F2B70A'],14:['광역','#E60012'],15:['급행','#E60012'],3:['마을','#5BB025'],4:['직행','#E60012'],6:['간선급행','#3D5BAB']};
+function lineKey(sp){const ln=(sp.lane||[])[0]||{};
+ if(sp.trafficType===1){const k=String(ln.subwayCode);if(!LINE[k]){const hx=SUBC[ln.subwayCode]||'#6b7280';LINE[k]={c:hx,hex:hx,n:(ln.name||'지하철').replace(/^수도권\s*/,'')}}return k}
+ const k='B'+ln.busNo;if(!LINE[k]){const t=BUSC[ln.type]||['버스','#3D5BAB'];LINE[k]={c:t[1],hex:t[1],n:String(ln.busNo),bus:1,lab:t[0]}}return k}
+function convert(res,from,to){
+ const out=[];(res.path||[]).slice(0,4).forEach((pth,idx)=>{
+  const sps=pth.subPath||[];const legs=[],path=[];let prev=[from.lat,from.lng];
+  const rides=sps.filter(x=>x.trafficType!==3);if(!rides.length)return;
+  sps.forEach((sp,i)=>{
+   if(sp.trafficType===3){const m=Math.max(0,sp.sectionTime||0);
+    if(legs.length===0)legs.push({k:'walk',m:Math.max(1,m),lb:'정류장·승강장까지 도보'});
+    else if(i===sps.length-1)legs.push({k:'walk',m,lb:'도착지까지 도보'});
+    else legs.push({k:'xfer',m:m+2,lb:`환승 (도보 ${m}분·대기 약 2분)`});
+   }else{
+    if(legs.length===0)legs.push({k:'walk',m:1,lb:'승강장까지 도보'});
+    else if(legs[legs.length-1].k==='ride')legs.push({k:'xfer',m:3,lb:'환승 (대기 약 3분)'});
+    const k=lineKey(sp);const st=((sp.passStopList||{}).stations||[]).map(x=>[+x.y,+x.x]);
+    const a=st[0]||[+sp.startY,+sp.startX],b=st[st.length-1]||[+sp.endY,+sp.endX];
+    path.push(['w',[prev,a]]);path.push([k,st.length?st:[a,b]]);prev=b;
+    legs.push({k:'ride',ln:k,m:sp.sectionTime||0,from:sp.startName,to:sp.endName,dir:sp.way?sp.way+' 방면':''});
+   }});
+  if(legs[legs.length-1].k!=='walk')legs.push({k:'walk',m:0,lb:'도착'});
+  path.push(['w',[prev,[to.lat,to.lng]]]);
+  const first=rides[0],fk=lineKey(first),L=LINE[fk];
+  const hw=L.bus?8:5,off=(idx*3+4)%hw;const times=[];for(let t=360+off;t<=1500;t+=hw)times.push(t);
+  const names=rides.map(sp=>{const k=lineKey(sp);return LINE[k].bus?LINE[k].lab+' '+LINE[k].n:LINE[k].n});
+  out.push({id:'L'+idx,title:names.join(' → '),fare:(pth.info||{}).payment||0,access:legs[0].m,line:fk,stop:first.startName+(L.bus?' 정류장':(/역$/.test(first.startName)?'':'역')),dir:first.way?first.way+' 방면':'',door:'',times,legs,path,est:1,destPt:[to.lat,to.lng]});
+ });return out;
+}
+async function findRoutes(){
+ syncNames();S.mode=S.mode||'depart';
+ if(isFixed()){ROUTES=FIXED;go('list');const L=$('#loading');L.classList.add('on');setTimeout(()=>{L.classList.remove('on');renderList()},600);return}
+ go('list');const L=$('#loading');L.classList.add('on');
+ const key=[S.from.lat,S.from.lng,S.to.lat,S.to.lng].map(v=>(+v).toFixed(4)).join('_');
+ try{let res=cacheGet(key);if(!res){res=await odsay('searchPubTransPathT',{SX:S.from.lng,SY:S.from.lat,EX:S.to.lng,EY:S.to.lat,OPT:0});cacheSet(key,res)}
+  const rs=convert(res,S.from,S.to);if(!rs.length)throw new Error('대중교통 경로를 찾지 못했어요');ROUTES=rs;S.sel=rs[0].id;
+ }catch(e){ROUTES=FIXED;S.from=PRESETS[0];S.to=PRESETS[1];syncNames();toast(e.message+' · 시연 시나리오로 보여 드려요')}
+ L.classList.remove('on');renderList();
+}
+$('#s-input').addEventListener('click',e=>{
+ const r=e.target.closest('[data-pl]');if(r){if(e.target.closest('.x'))return;const [src,i]=r.dataset.pl.split(':');const pl=src==='p'?PRESETS[+i]:RESULTS[+i];setPlace(FIELD,pl);
+  renderResults([]);if(FIELD==='from'){FIELD='to';$('#inTo').focus()}else if(S.from){findRoutes()}return}
+});
+['inFrom','inTo'].forEach(id=>{const el=document.getElementById(id);
+ el.addEventListener('focus',()=>{FIELD=id==='inTo'?'to':'from';el.select();document.querySelectorAll('.fin').forEach(x=>x.classList.toggle('act',x===el))});
+ el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')searchPlace(el.value)});
+});
+document.querySelector('#s-input .sw').onclick=()=>{const a=S.from,b=S.to;if(!a||!b)return;setPlace('from',b);setPlace('to',a)};
+S.from=PRESETS[0];S.to=PRESETS[1];document.getElementById('inFrom').value=S.from.name;renderRecents();
+
 // ---------- banner / toast ----------
-let bTm;function banner(title,body,act,fn){const b=$('#banner');b.innerHTML=`<div class="ai"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg></div><div class="bt"><div class="h">${title}<small>지금</small></div><div>${body}</div>${act?`<span class="act">${act}</span>`:''}</div>`;
+let bTm;function banner(title,body,act,fn){if(REPLAY)return;const b=$('#banner');b.innerHTML=`<div class="ai"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 2.5h6"/></svg></div><div class="bt"><div class="h">${title}<small>지금</small></div><div>${body}</div>${act?`<span class="act">${act}</span>`:''}</div>`;
  b.classList.add('on');b.onclick=()=>{b.classList.remove('on');fn&&fn()};clearTimeout(bTm);bTm=setTimeout(()=>b.classList.remove('on'),act?9000:6000)}
 let tTm;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tTm);tTm=setTimeout(()=>e.classList.remove('on'),2200)}
 
@@ -674,18 +771,20 @@ const STEPS=[
  ['지도 앱을 열고 <b>길찾기</b>를 눌러요.',()=>{go('home',{instant:true})}],
  ['도착지로 <b>경복궁 광화문</b>을 고릅니다.',()=>{go('input')}],
  ['기존 화면은 <b>“지금 출발하면 몇 분”</b>만 알려 줘요. 언제 나가야 하는지는 직접 계산해야 하죠.',()=>{toList()}],
- ['<b>시간 설정</b>에서 약속 시각 <b>오후 2:00</b>와 <b>처음 가는 곳(15분)</b>을 고릅니다.',()=>{if(S.screen!=='list')toList();setTimeout(()=>{openTS('arrive');TS.slack=15;markSlack();setTimeout(()=>setWheel(840,true),350)},S.screen==='list'?200:800)}],
+ ['<b>시간 설정</b>에서 약속 시각 <b>오후 2:00</b>와 <b>처음 가는 곳(15분)</b>을 고릅니다.',()=>{if(S.screen!=='list')toList();later(()=>{openTS('arrive');TS.slack=15;markSlack();later(()=>setWheel(840,true),350)},S.screen==='list'?200:800)}],
  ['결과가 <b>권장 출발 시각</b> 중심으로 바뀝니다. 가장 큰 숫자가 “나갈 시각”이고, 옆에 <b>늦어도</b> 시각이 있어요.',()=>{S.mode='arrive';S.appt=840;S.slack=15;closeTS();if(S.screen!=='list')go('list');reloadList()}],
- ['경로를 누르면 <b>탑승권</b>: 나갈 시각, 탈 차, 그리고 <b>근거</b>와 “한 대 놓쳐도”까지 한 화면에.',()=>{S.mode='arrive';S.sel=ranked()[0].r.id;S.why=true;go('detail');upTm=setTimeout(()=>$('#dSheet').classList.add('up'),400)}],
+ ['경로를 누르면 <b>탑승권</b>: 나갈 시각, 탈 차, 그리고 <b>근거</b>와 “한 대 놓쳐도”까지 한 화면에.',()=>{S.mode='arrive';S.sel=ranked()[0].r.id;S.why=true;go('detail');later(()=>$('#dSheet').classList.add('up'),400)}],
  ['출발 <b>15분 전</b>이 되면 알림이 와요.',()=>{if(S.screen!=='detail'){S.mode='arrive';go('detail')}clearTimeout(upTm);S.why=false;$('#dSheet').classList.remove('up');const p=plan(ROUTES.find(r=>r.id===S.sel));S.clock=(p.dep-15)*60;S.fired={};refresh(true)}],
  ['<b>2호선이 서행</b>하면 출발 시각을 다시 계산해 <b>먼저</b> 알려 줘요.',()=>{setSit('d2')}],
- ['<b>5호선이 운행 중단</b>되면 다른 경로와 새 출발 시각을 제안해요.',()=>{if(S.sel!=='R1'){S.sel='R1'}setSit('normal');setTimeout(()=>setSit('s5'),300)}],
+ ['<b>5호선이 운행 중단</b>되면 다른 경로와 새 출발 시각을 제안해요.',()=>{if(S.sel!=='R1'){S.sel='R1'}setSit('normal');later(()=>setSit('s5'),300)}],
  ['제안을 누르면 바뀐 경로의 <b>새 탑승권</b>으로 바로 이어져요. 한눈에 · 한 탭에 · 한발 먼저.',()=>{$('#banner').classList.remove('on');const a=ranked()[0];if(a){S.sel=a.r.id;go('detail')}}]
 ];
-let step=-1,auto=null,upTm=null;
-function runStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0]);STEPS[step][1]()}
-function resetAll(){const sub=S.sub;S=S0();S.sub=sub;$('#sitRow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.x==='normal'));$('#spdRow').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x.dataset.s==='0'));$('#pSpd').textContent='정지';$('#toPh').textContent='도착지 입력';$('#toPh').classList.add('ph');closeTS();$('#banner').classList.remove('on');go('home',{instant:true});step=-1;$('#cap').innerHTML='→ 키나 ›를 누르면 한 단계씩 진행돼요.';showSub('')}
-function prevStep(){const tgt=step-1;resetAll();for(let i=0;i<=tgt;i++){STEPS[i][1]()}if(tgt>=0){step=tgt;$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0])}}
+let step=-1,auto=null,upTm=null,PT=[],REPLAY=false;
+function later(fn,ms){PT.push(setTimeout(fn,ms))}
+function clearPT(){PT.forEach(clearTimeout);PT=[]}
+function runStep(i){clearPT();step=Math.max(0,Math.min(STEPS.length-1,i));$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0]);STEPS[step][1]()}
+function resetAll(){const sub=S.sub;S=S0();S.sub=sub;$('#sitRow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.x==='normal'));$('#spdRow').querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x.dataset.s==='0'));$('#pSpd').textContent='정지';ROUTES=FIXED;S.from=PRESETS[0];S.to=PRESETS[1];$('#inTo').value='';$('#inFrom').value=S.from.name;renderRecents();syncNames();closeTS();$('#banner').classList.remove('on');clearPT();go('home',{instant:true});step=-1;$('#cap').innerHTML='→ 키나 ›를 누르면 한 단계씩 진행돼요.';showSub('')}
+function prevStep(){const tgt=step-1;resetAll();REPLAY=true;for(let i=0;i<=tgt;i++){clearPT();STEPS[i][1]()}REPLAY=false;clearPT();if(tgt===3){openTS('arrive');TS.slack=15;markSlack();later(()=>setWheel(840,false),50)}if(tgt===5)$('#dSheet').classList.add('up');if(tgt>=0){step=tgt;$('#cap').innerHTML=`<b>${step+1}/${STEPS.length}</b> · `+STEPS[step][0];showSub(STEPS[step][0])}}
 $('#nx').onclick=()=>{stopAuto();runStep(step+1)};$('#pv').onclick=()=>{stopAuto();prevStep()};
 $('#pl').onclick=()=>{if(auto){stopAuto();return}resetAll();$('#pl').textContent='■ 멈추기';let i=0;const nxt=()=>{runStep(i);i++;if(i<STEPS.length)auto=setTimeout(nxt,i===4?5200:4600);else stopAuto()};nxt()};
 function stopAuto(){clearTimeout(auto);auto=null;$('#pl').textContent='▶ 자동 시연'}
@@ -697,7 +796,7 @@ $('#locBtn').onclick=()=>drawHome();
 
 // ---------- fit ----------
 function fit(){const w=$('#phoneWrap');const pw=$('#panel').classList.contains('hide')?0:358;const s=Math.min(1.25,(innerHeight-60)/868,(innerWidth-pw-60)/414);w.style.zoom=s;w.style.setProperty('--s',s);if(MAP)MAP.autoResize&&MAP.autoResize()}
-addEventListener('resize',fit);fit();kv();
+addEventListener('resize',fit);fit();kv();kvCalls();
 </script>
 </body>
 </html>
