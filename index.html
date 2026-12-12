@@ -15,7 +15,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #stage{height:100%;display:flex;align-items:center;justify-content:center;gap:28px}
 #phoneWrap{position:relative;width:390px;height:844px;flex:none;transform-origin:center center}
 #phone{position:absolute;inset:0;border-radius:52px;overflow:hidden;background:#eef0e9;box-shadow:0 0 0 11px #111,0 0 0 13px #3a3a3f,0 30px 80px rgba(0,0,0,.35)}
-#map,#mapFb{position:absolute!important;inset:0;width:100%;height:100%}
+#map,#mapFb{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important}
+#s-home,#s-detail{pointer-events:none}
+#s-home>*,#s-detail>*{pointer-events:auto}
+#s-home .chips{pointer-events:none}#s-home .chips>*{pointer-events:auto}
 #mapFb{display:none;background:#f2efe6}
 #mapFb svg{width:100%;height:100%}
 /* status bar */
@@ -543,7 +546,7 @@ function ll(a){return new naver.maps.LatLng(a[0],a[1])}
 function clearOv(){OV.forEach(o=>o.setMap(null));OV=[]}
 function mk(pos,html,anchor){const m=new naver.maps.Marker({position:ll(pos),map:MAP,icon:{content:html,anchor:anchor||new naver.maps.Point(10,10)}});OV.push(m);return m}
 function mapH(h){const m=$('#map');m.style.height=h?h+'px':'100%';if(!mapReady())return;const k=MAP.getSize().width/390||1;MAP.setSize(new naver.maps.Size(390*k,(h||844)*k))}
-function drawHome(){if(!mapReady())return;mapH(0);clearOv();mk(P.HD,'<div class="mk"></div>');MAP.setCenter(ll([37.5568,126.9262]));MAP.setZoom(15,true)}
+function drawHome(){if(!mapReady())return;mapH(664);clearOv();mk(P.HD,'<div class="mk"></div>');MAP.setCenter(ll([37.5568,126.9262]));MAP.setZoom(15,true)}
 function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id===S.sel);
  const b=new naver.maps.LatLngBounds();
  r.path.forEach(([k,pts])=>{const walk=k==='w';const pl=new naver.maps.Polyline({map:MAP,path:pts.map(ll),strokeColor:walk?'#7d838c':LINE[k].hex,strokeWeight:walk?5:8,strokeStyle:walk?'shortdot':'solid',strokeLineCap:'round',strokeLineJoin:'round',strokeOpacity:(S.s5&&k==='5')?.35:1});OV.push(pl);
@@ -555,7 +558,7 @@ function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id
  mapH(330);MAP.fitBounds(b,{top:100,right:60,bottom:50,left:60});
 }
 function initMap(){
- try{MAP=new naver.maps.Map('map',{center:ll([37.5568,126.9262]),zoom:15,scaleControl:false,mapDataControl:false,logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});drawHome()}catch(e){fallback()}
+ try{MAP=new naver.maps.Map('map',{center:ll([37.5568,126.9262]),zoom:15,draggable:true,pinchZoom:true,scrollWheel:true,keyboardShortcuts:false,disableKineticPan:false,scaleControl:false,mapDataControl:false,logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});drawHome()}catch(e){fallback()}
 }
 function fallback(){$('#mapFb').style.display='block';$('#mapFb').innerHTML=`<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><rect width="390" height="844" fill="#f2efe6"/>
  <g stroke="#fff" stroke-width="14" fill="none"><path d="M-20 300 L420 260"/><path d="M120 -20 L160 880"/><path d="M-20 560 L420 600"/><path d="M300 -20 L250 880"/></g>
