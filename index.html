@@ -551,7 +551,7 @@ function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id
  r.path.forEach(([k,pts],i)=>{if(i>0&&k!=='w')mk(pts[0],'<div class="mkt" style="border-color:'+LINE[k].hex+'"></div>',new naver.maps.Point(7,7))});
  mk(r.path[0][1][0],'<div class="mks">출발</div>',new naver.maps.Point(22,30));
  mk(P.DEST,'<div class="mkd">도착</div>',new naver.maps.Point(22,30));
- MAP.fitBounds(b,{top:120,right:40,bottom:530,left:40});
+ const sw=b.getSW(),ne=b.getNE();MAP.setZoom(13,false);MAP.setCenter(new naver.maps.LatLng((sw.lat()+ne.lat())/2,(sw.lng()+ne.lng())/2));MAP.panBy(new naver.maps.Point(0,200));
 }
 function initMap(){
  try{MAP=new naver.maps.Map('map',{center:ll([37.5568,126.9262]),zoom:15,scaleControl:false,mapDataControl:false,logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});drawHome()}catch(e){fallback()}
