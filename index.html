@@ -492,7 +492,7 @@ function renderList(){
    <div class="range num">${ko(p.dep).full} - ${ko(p.arr).full}<span class="bar"></span>${r.fare.toLocaleString()}원</div>
    ${bar(r)}${legRows(r,null)}<button class="goBtn" data-r="${r.id}">${BUSS} 바로 안내시작</button></div>`});
  }
- $('#listBody').innerHTML=h;
+ $('#listBody').innerHTML=h;kv();
  const top=arr?ranked()[0]?.p:ROUTES.map(departPlan).filter(Boolean).sort((a,b)=>a.arr-b.arr)[0];
  $('#modeDur').innerHTML=BUS+'<span class="num">'+(top?Math.round(top.total)+'분':'')+'</span>';
 }
