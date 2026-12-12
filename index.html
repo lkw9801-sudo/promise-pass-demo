@@ -551,7 +551,7 @@ function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id
  r.path.forEach(([k,pts],i)=>{if(i>0&&k!=='w')mk(pts[0],'<div class="mkt" style="border-color:'+LINE[k].hex+'"></div>',new naver.maps.Point(7,7))});
  mk(r.path[0][1][0],'<div class="mks">출발</div>',new naver.maps.Point(22,30));
  mk(P.DEST,'<div class="mkd">도착</div>',new naver.maps.Point(22,30));
- const sw=b.getSW(),ne=b.getNE();MAP.setZoom(13,false);MAP.setCenter(new naver.maps.LatLng((sw.lat()+ne.lat())/2,(sw.lng()+ne.lng())/2));MAP.panBy(new naver.maps.Point(0,200));
+ MAP.fitBounds(b,{top:110,right:30,bottom:530,left:30});
 }
 function initMap(){
  try{MAP=new naver.maps.Map('map',{center:ll([37.5568,126.9262]),zoom:15,scaleControl:false,mapDataControl:false,logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});drawHome()}catch(e){fallback()}
@@ -692,7 +692,7 @@ document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stopAuto();runS
 $('#locBtn').onclick=()=>drawHome();
 
 // ---------- fit ----------
-function fit(){const w=$('#phoneWrap');const pw=$('#panel').classList.contains('hide')?0:358;const s=Math.min(1.25,(innerHeight-60)/868,(innerWidth-pw-60)/414);w.style.transform=`scale(${s})`;w.style.setProperty('--s',s);w.style.margin=`${(844*s-844)/2}px ${(390*s-390)/2}px`}
+function fit(){const w=$('#phoneWrap');const pw=$('#panel').classList.contains('hide')?0:358;const s=Math.min(1.25,(innerHeight-60)/868,(innerWidth-pw-60)/414);w.style.zoom=s;w.style.setProperty('--s',s);if(MAP)MAP.autoResize&&MAP.autoResize()}
 addEventListener('resize',fit);fit();kv();
 </script>
 </body>
