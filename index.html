@@ -542,7 +542,8 @@ function mapReady(){return !!(window.naver&&naver.maps&&MAP)}
 function ll(a){return new naver.maps.LatLng(a[0],a[1])}
 function clearOv(){OV.forEach(o=>o.setMap(null));OV=[]}
 function mk(pos,html,anchor){const m=new naver.maps.Marker({position:ll(pos),map:MAP,icon:{content:html,anchor:anchor||new naver.maps.Point(10,10)}});OV.push(m);return m}
-function drawHome(){if(!mapReady())return;clearOv();mk(P.HD,'<div class="mk"></div>');MAP.setCenter(ll([37.5568,126.9262]));MAP.setZoom(15,true)}
+function mapH(h){const m=$('#map');m.style.height=h?h+'px':'100%';if(!mapReady())return;const k=MAP.getSize().width/390||1;MAP.setSize(new naver.maps.Size(390*k,(h||844)*k))}
+function drawHome(){if(!mapReady())return;mapH(0);clearOv();mk(P.HD,'<div class="mk"></div>');MAP.setCenter(ll([37.5568,126.9262]));MAP.setZoom(15,true)}
 function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id===S.sel);
  const b=new naver.maps.LatLngBounds();
  r.path.forEach(([k,pts])=>{const walk=k==='w';const pl=new naver.maps.Polyline({map:MAP,path:pts.map(ll),strokeColor:walk?'#7d838c':LINE[k].hex,strokeWeight:walk?5:8,strokeStyle:walk?'shortdot':'solid',strokeLineCap:'round',strokeLineJoin:'round',strokeOpacity:(S.s5&&k==='5')?.35:1});OV.push(pl);
@@ -551,7 +552,7 @@ function drawRoute(){if(!mapReady())return;clearOv();const r=ROUTES.find(x=>x.id
  r.path.forEach(([k,pts],i)=>{if(i>0&&k!=='w')mk(pts[0],'<div class="mkt" style="border-color:'+LINE[k].hex+'"></div>',new naver.maps.Point(7,7))});
  mk(r.path[0][1][0],'<div class="mks">출발</div>',new naver.maps.Point(22,30));
  mk(P.DEST,'<div class="mkd">도착</div>',new naver.maps.Point(22,30));
- MAP.fitBounds(b,{top:110,right:30,bottom:530,left:30});
+ mapH(340);MAP.fitBounds(b,{top:70,right:30,bottom:30,left:30});
 }
 function initMap(){
  try{MAP=new naver.maps.Map('map',{center:ll([37.5568,126.9262]),zoom:15,scaleControl:false,mapDataControl:false,logoControlOptions:{position:naver.maps.Position.BOTTOM_LEFT}});drawHome()}catch(e){fallback()}
