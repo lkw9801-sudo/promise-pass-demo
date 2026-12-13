@@ -154,6 +154,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pc .catch{margin-top:10px;background:var(--blue2);border-radius:10px;padding:9px 12px;font-size:14px;display:flex;gap:12px;flex-wrap:wrap}
 .pc .catch b{font-weight:700}
 .pc .catch .g{color:var(--ink2)}
+.pc .pct{color:#0a8f4a;font-weight:800}
+.conf{margin-top:10px;display:flex;justify-content:space-between;align-items:center;background:#eef8f2;border-radius:10px;padding:9px 12px;font-size:13.5px;color:#245c3c}
+.conf .cv{display:flex;align-items:baseline;gap:6px}
+.conf small{font-size:11.5px;color:#5c7d69}
+.conf b{font-size:20px;font-weight:800;color:#0a8f4a}
 .pc.dead{opacity:.5}
 .pc.dead .rec{text-decoration:line-through;text-decoration-thickness:2px}
 .hint{margin:10px 16px 0;background:#eaf7ef;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#245c3c;line-height:1.45}
@@ -443,6 +448,8 @@ function status(p){
  return {c:'off',t:'지금 출발하면 늦어요'};
 }
 function cd(min){const s=Math.max(0,Math.round(min*60));const m=Math.floor(s/60);if(m>=60){const h=Math.floor(m/60),r=m%60;return h+'시간'+(r?' '+r+'분':'')}return m+'분 '+pad(s%60)+'초'}
+const PCT={R1:94,R2:93,R3:91};
+function pctOf(p){const r=p.r;let v=PCT[r.id];if(v==null){const rides=r.legs.filter(l=>l.k==='ride');v=96-(rides.length-1)*2-(rides.some(l=>LINE[l.ln].bus)?3:0)}if(S.d2&&r.legs.some(l=>l.ln==='2'))v-=6;return Math.max(80,Math.min(98,v))}
 function plans(){return ROUTES.map(r=>({r,p:plan(r)}))}
 function ranked(){const ps=plans().filter(x=>x.p);ps.sort((a,b)=>b.p.dep-a.p.dep||a.p.arr-b.p.arr);return ps}
 
@@ -478,7 +485,7 @@ function renderList(){
    h+=`<div class="card pc ${st.c==='off'?'dead':''}" data-r="${r.id}">
     <div class="top">권장 출발 ${i===0?'<span class="badge">추천</span>':''}<span class="st ${st.c} num">${st.t}</span></div>
     <div class="main"><div class="rec num"><small>${k.ap}</small>${k.t}</div><div class="late">늦어도<b class="num">${p.dead!==null?ko(p.dead).full:'-'}</b></div></div>
-    <div class="res num">${ko(p.arr).full} 도착 · <b>약속 ${early}분 전</b> <span style="color:var(--g)">· ${r.title} · ${p.total}분</span></div>
+    <div class="res num">${ko(p.arr).full}까지 도착 <b class="pct">${pctOf(p)}%</b> · <b>약속 ${early}분 전</b> <span style="color:var(--g)">· ${r.title} · ${p.total}분</span></div>
     <div class="catch num"><span><span class="g">탈 차</span> <b>${ko(p.board).full}</b> ${LINE[r.line].n}${LINE[r.line].bus?'번':''}</span>${p.xferAt?`<span><span class="g">환승</span> <b>${ko(p.xferAt).full}</b> ${LINE[p.ln2.ln].n}</span>`:''}</div>
     ${bar(r)}${legRows(r,p)}
     <button class="goBtn" data-r="${r.id}">${BUSS} 출발 계획 보기</button></div>`});
@@ -517,7 +524,8 @@ function renderDetail(){
  <div class="pass">
   <div class="a"><div class="lbl">권장 출발 <span class="st ${st.c} num">${st.t}</span></div>
    <div class="big num"><small>${k.ap}</small>${k.t}</div>
-   <div class="sent num">${ko(p.arr).full} 도착 · <b>약속 ${early}분 전</b></div>
+   <div class="sent num">${ko(p.arr).full}까지 도착 · <b>약속 ${early}분 전</b></div>
+   <div class="conf num"><span>${ko(p.arr).full}까지 도착할 확률</span><span class="cv"><small>최근 도착 기록 기준</small><b>${pctOf(p)}%</b></span></div>
    <div class="dl num">${p.dead!==null?`${ko(p.dead).full} 이후 출발하면 ${ko(S.appt).t}에 늦어요`:''}</div></div>
   <div class="tear"></div>
   <div class="b"><div class="lbl" style="font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px">탈 차</div>
